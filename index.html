@@ -7,84 +7,7 @@
 
         <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 
-        <style>
-            :root {
-                /* Colors picked from the Endesga 32 palette
-                   https://lospec.com/palette-list/endesga-32 */
-                --ink: #181425;          /* near-black, slightly cool */
-                --slate: #262b44;        /* slightly lighter dark */
-                --grey-blue: #5a6988;    /* muted, for less important text */
-                --silver: #c0cbdc;
-                --white: #ffffff;
-                --yellow: #fee761;
-                --cyan: #2ce8f5;
-                --green: #63c74d;
-                --blue: #0099db;
-                --orange: #f77622;
-                --gold: #feae34;
-                --pink: #f6757a;
-
-                --text: var(--white);
-                --title: var(--yellow);
-                --navigation: var(--cyan);
-                --hover: var(--green);
-                --background: var(--ink);
-            }
-
-            body {
-                font-family: "Press Start 2P", monospace;
-                font-size: 14px;
-                line-height: 1.8;
-                background-color: var(--background);
-                color: var(--text);
-                margin: 0;
-            }
-
-            header {
-                background-color: var(--background);
-                padding: 24px;
-                text-align: center;
-            }
-
-            h1 {
-                color: var(--title);
-                margin: 0 0 16px 0;
-            }
-
-            nav a{
-                color: var(--navigation);
-                text-decoration: none;
-                margin: 0 12px;
-            }
-
-            nav a:hover {
-                color: var(--hover);
-            }
-
-            main {
-                max-width: 800px;
-                margin: 0 auto;
-                padding: 24px;
-            }
-
-            section {
-                background-color: var(--background);
-                padding: 24px;
-                margin-bottom: 24px;
-            }
-
-            h2 {
-                color: var(--title);
-                margin-top: 0;
-            }
-
-            footer {
-                text-align: center;
-                padding: 24px;
-                font-size: 10px;
-            }
-
-        </style>
+        <link rel="stylesheet" href="style.css">
     </head>
 
     <body>
@@ -92,27 +15,54 @@
             <h1>IFD Unhinged</h1>
             <nav>
                 <a href="#rules">Rules</a>
-                <a href="#snacks">Snack Wish List</a>
-                <a href="#homeoffice">Home Office Leaderboard</a>
+                <a href="#forum">Forum</a>
             </nav>
         </header>
 
         <main>
-            <section id="rules">
-                <h2>Rules</h2>
-                <p>Welcome to my pixel-art website</p>
-                <p>This website is still under construction...</p>
-            </section>
+            <aside class="left">
+                <section id="homeoffice">
+                    <h2>Home Office</h2>
+                    <ol>
+                        <li>Kira: X days</li>
+                        <li>Shangyi: Y days</li>
+                    </ol>
+                </section>
+            </aside>
 
-            <section id="snacks">
-                <h2>Snacks Wish List</h2>
-                <p>Are you hungry?</p>
-            </section>
-
-            <section id="homeoffice">
-                <h2>Home Office Leaderboard</h2>
-                <p>Who is missing?</p>
-            </section>
+            <div class="center">
+                <section class="fancy">
+                    <h2>Welcome to IFD Unhinged</h2>
+                    <p>Something fancy goes here soon...</p>
+                </section>
+                <section id="forum">
+                    <h2>Latest posts</h2>
+                    <ul class="post-list">
+                        <li>
+                            <a href="#">Who keeps stealing the good mugs?</a>
+                            <span class="meta">by Anonymous · 2h ago</span>
+                        </li>
+                        <li>
+                            <a href="#">Lunch?</a>
+                            <span class="meta">by Heinrich · 5h ago</span>
+                        </li>
+                        <li>
+                            <a href="#">Euler is down again</a>
+                            <span class="meta">by Anonymous · yesterday</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+            <aside class="right">
+                <section id="snacks">
+                    <h2>Snack Wish List</h2>
+                    <ul>
+                        <li>Dark chocolate</li>
+                        <li>Potato chips (Plain)</li>
+                        <li>Mate</li>
+                    </ul>
+                </section>
+            </aside>
         </main>
 
         <footer>
