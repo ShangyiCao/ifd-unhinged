@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>IFD Unhinged</title>
+
+        <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+        <style>
+            :root {
+                /* Colors picked from the Endesga 32 palette
+                   https://lospec.com/palette-list/endesga-32 */
+                --ink: #181425;          /* near-black, slightly cool */
+                --slate: #262b44;        /* slightly lighter dark */
+                --grey-blue: #5a6988;    /* muted, for less important text */
+                --silver: #c0cbdc;
+                --white: #ffffff;
+                --yellow: #fee761;
+                --cyan: #2ce8f5;
+                --green: #63c74d;
+                --blue: #0099db;
+                --orange: #f77622;
+                --gold: #feae34;
+                --pink: #f6757a;
+
+                --text: var(--white);
+                --title: var(--yellow);
+                --navigation: var(--cyan);
+                --hover: var(--green);
+                --background: var(--ink);
+            }
+
+            body {
+                font-family: "Press Start 2P", monospace;
+                font-size: 14px;
+                line-height: 1.8;
+                background-color: var(--background);
+                color: var(--text);
+                margin: 0;
+            }
+
+            header {
+                background-color: var(--background);
+                padding: 24px;
+                text-align: center;
+            }
+
+            h1 {
+                color: var(--title);
+                margin: 0 0 16px 0;
+            }
+
+            nav a{
+                color: var(--navigation);
+                text-decoration: none;
+                margin: 0 12px;
+            }
+
+            nav a:hover {
+                color: var(--hover);
+            }
+
+            main {
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 24px;
+            }
+
+            section {
+                background-color: var(--background);
+                padding: 24px;
+                margin-bottom: 24px;
+            }
+
+            h2 {
+                color: var(--title);
+                margin-top: 0;
+            }
+
+            footer {
+                text-align: center;
+                padding: 24px;
+                font-size: 10px;
+            }
+
+        </style>
+    </head>
+
+    <body>
+        <header>
+            <h1>IFD Unhinged</h1>
+            <nav>
+                <a href="#rules">Rules</a>
+                <a href="#snacks">Snack Wish List</a>
+                <a href="#homeoffice">Home Office Leaderboard</a>
+            </nav>
+        </header>
+
+        <main>
+            <section id="rules">
+                <h2>Rules</h2>
+                <p>Welcome to my pixel-art website</p>
+                <p>This website is still under construction...</p>
+            </section>
+
+            <section id="snacks">
+                <h2>Snacks Wish List</h2>
+                <p>Are you hungry?</p>
+            </section>
+
+            <section id="homeoffice">
+                <h2>Home Office Leaderboard</h2>
+                <p>Who is missing?</p>
+            </section>
+        </main>
+
+        <footer>
+            <p>Made with pixels by me</p>
+        </footer>
+    </body>
+</html>
