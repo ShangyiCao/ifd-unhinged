@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Sign up · IFD Unhinged</title>
+
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+        <header>
+            <h1>IFD Unhinged</h1>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="forum.html">Forum</a>
+                <a href="new-post.html">New Post</a>
+                <a href="rules.html">Rules</a>
+                <a href="account.html" aria-current="true">Log in / Sign up</a>
+            </nav>
+        </header>
+
+        <main class="single">
+            <section>
+                <h2>Sign up</h2>
+                <form action="#" method="post">
+                    <label for="signup-username">Username</label>
+                    <input type="text" id="signup-username" name="username" autocomplete="username"
+                        minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required>
+                    <p class="hint">3–20 characters: letters, numbers and _</p>
+
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" name="password" autocomplete="new-password"
+                        minlength="8" required>
+                    <p class="hint">At least 8 characters</p>
+
+                    <label for="invite">Invite code</label>
+                    <input type="text" id="invite" name="invite_code" autocomplete="off" required>
+                    <p class="hint">Sign up only for (former) IFD members</p>
+
+                    <button type="submit">Create account</button>
+                </form>
+                <p class="hint">Already have an account? <a href="login.html">Log in</a></p>
+            </section>
+        </main>
+
+        <footer>
+            <p>Made with pixels by me</p>
+        </footer>
+    </body>
+</html>
