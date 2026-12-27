@@ -52,6 +52,9 @@
         100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%,
         8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)
     );
+
+    --reading-font: "Share Tech Mono", monospace;
+    --reading-size: 20px;
 }
 
 
@@ -76,6 +79,7 @@ h1 {
 h2 {
     color: var(--yellow);
     margin-top: 0;
+    font-size: 16px;
 }
 
 
@@ -237,8 +241,8 @@ input[type="text"],
 input[type="password"],
 textarea {
     font: inherit;
-    font-family: "Share Tech Mono", monospace;
-    font-size: 18px;
+    font-family: var(--reading-font);
+    font-size: var(--reading-size);
     line-height: 1.5;
     color: var(--ice);
     background-color: var(--ink);
@@ -270,8 +274,8 @@ textarea:focus {
 
 /* Small help text under fields */
 .hint {
-    font-family: "Share Tech Mono", monospace;
-    font-size: 18px;
+    font-family: var(--reading-font);
+    font-size: var(--reading-size);
     color: var(--silver);
     margin: 0;
 }
@@ -313,6 +317,40 @@ textarea:focus {
     font-size: 10px;
     color: var(--mist);
     margin-top: 6px;
+}
+
+/* The main post on post.html */
+.post {
+    background-color: var(--slate);
+    clip-path: var(--pixel-corners);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+/* Text of posts and replies */
+.post-body {
+    font-family: var(--reading-font);
+    font-size: var(--reading-size);
+    line-height: 1.6;
+}
+
+/* Divider between replies */
+.reply {
+    border-top: 2px solid var(--grey-blue);
+    padding-top: 12px;
+    margin-top: 12px;
+}
+
+/* "← Back to forum" link */
+.back {
+    color: var(--ice);
+    text-decoration: none;
+}
+
+.back:hover,
+.back:focus-visible {
+    color: var(--cyan);
+    text-decoration: underline;
 }
 
 
