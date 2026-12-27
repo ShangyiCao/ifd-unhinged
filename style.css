@@ -9,7 +9,7 @@
      5. Navigation
      6. Buttons
      7. Forms
-     8. Forum: post list
+     8. Lists and posts
      9. Page-specific: account
    ========================================================== */
 
@@ -286,27 +286,47 @@ textarea:focus {
 
 
 /* ==========================================================
-   8. Forum: post list
+   8. Lists and posts
    ========================================================== */
 
-.post-list {
+/* Value list: label on the left, value on the right,
+   e.g. the home office leaderboard. Write ranks in the HTML. */
+.value-list {
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
-.post-list li {
+.value-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.value-list .value {
+    white-space: nowrap;
+}
+
+/* Entry list: a title link with a meta line below,
+   e.g. the post lists on the home and forum pages */
+.entry-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.entry-list li {
     padding: 12px 0;
     border-bottom: 2px solid var(--grey-blue);
 }
 
-.post-list a {
+.entry-list a {
     color: var(--ice);
     text-decoration: none;
 }
 
-.post-list a:hover,
-.post-list a:focus-visible {
+.entry-list a:hover,
+.entry-list a:focus-visible {
     color: var(--cyan);
     text-decoration: underline;
 }
