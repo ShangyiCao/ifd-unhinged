@@ -1,4 +1,30 @@
+/* ==========================================================
+   IFD Unhinged stylesheet
+
+   Sections:
+     1. Fonts
+     2. Colors and shared values
+     3. Base: page, headings
+     4. Layout: header, main grid, panels, footer
+     5. Navigation
+     6. Buttons
+     7. Forms
+     8. Forum: post list
+     9. Page-specific: account
+   ========================================================== */
+
+
+/* ==========================================================
+   1. Fonts
+   Must stay at the very top of the file.
+   ========================================================== */
+
 @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Press+Start+2P&display=swap");
+
+
+/* ==========================================================
+   2. Colors and shared values
+   ========================================================== */
 
 :root {
     /* Colors picked from the Endesga 32 palette
@@ -19,6 +45,7 @@
     --ice: #eaeef4;
     --mist: #8b9bb4;
 
+    /* Cuts box corners into small pixel steps. Use with clip-path. */
     --pixel-corners: polygon(
         0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
         calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
@@ -27,6 +54,11 @@
     );
 }
 
+
+/* ==========================================================
+   3. Base: page, headings
+   ========================================================== */
+
 body {
     font-family: "Press Start 2P", monospace;
     font-size: 14px;
@@ -34,13 +66,6 @@ body {
     background-color: var(--ink);
     color: var(--ice);
     margin: 0;
-}
-
-header {
-    background-color: var(--slate);
-    padding: 24px;
-    text-align: center;
-    border-bottom: 4px solid var(--grey-blue);
 }
 
 h1 {
@@ -52,6 +77,71 @@ h2 {
     color: var(--yellow);
     margin-top: 0;
 }
+
+
+/* ==========================================================
+   4. Layout: header, main grid, panels, footer
+   ========================================================== */
+
+header {
+    background-color: var(--slate);
+    padding: 24px;
+    text-align: center;
+    border-bottom: 4px solid var(--grey-blue);
+}
+
+/* Three columns on wide screens (main page) */
+main {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-areas: "left center right";
+    gap: 24px;
+    align-items: start;
+}
+
+.left   { grid-area: left; }
+.center { grid-area: center; }
+.right  { grid-area: right; }
+
+/* One column on narrow screens */
+@media (max-width: 900px) {
+    main {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "center"
+            "left"
+            "right";
+    }
+}
+
+/* One column on every screen (all other pages) */
+main.single {
+    grid-template-columns: 1fr;
+    grid-template-areas: none;
+    max-width: 900px;
+}
+
+/* Panels */
+section {
+    background-color: var(--slate);
+    clip-path: var(--pixel-corners);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 10px;
+}
+
+
+/* ==========================================================
+   5. Navigation
+   ========================================================== */
 
 nav {
     display: flex;
@@ -84,83 +174,53 @@ nav a:focus-visible {
     outline-offset: -6px;
 }
 
+/* The current page (or section). Must come after hover. */
 nav a[aria-current] {
     background-color: var(--yellow);
     color: var(--ink);
 }
 
-main {
-    max-width: 1500px;
-    margin: 0 auto;
-    padding: 24px;
-    display: grid;
-    grid-template-columns: 1fr 2fr 1fr;
-    grid-template-areas: "left center right";
-    gap: 24px;
-    align-items: start;
+
+/* ==========================================================
+   6. Buttons
+   button = form buttons, .button = links that look like buttons
+   ========================================================== */
+
+button,
+.button {
+    font: inherit;
+    align-self: flex-start;
+    margin-top: 16px;
+    padding: 12px 24px;
+    background-color: var(--cyan);
+    color: var(--ink);
+    border: none;
+    clip-path: var(--pixel-corners);
+    cursor: pointer;
 }
 
-.left   { grid-area: left; }
-.center { grid-area: center; }
-.right  { grid-area: right; }
-
-@media (max-width: 900px) {
-    main {
-        grid-template-columns: 1fr;
-        grid-template-areas: 
-            "center"
-            "left"
-            "right";
-    }
+button:hover,
+button:focus-visible,
+.button:hover,
+.button:focus-visible {
+    background-color: var(--grey-blue);
+    color: var(--white);
 }
 
-main.single {
-    grid-template-columns: 1fr;
-    grid-template-areas: none;
-    max-width: 900px;
+button:active,
+.button:active {
+    transform: translateY(2px);
 }
 
-.post-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.post-list li {
-    padding: 12px 0;
-    border-bottom: 2px solid var(--grey-blue);
-}
-
-.post-list a {
-    color: var(--ice);
+.button {
+    display: inline-block;
     text-decoration: none;
 }
 
-.post-list a:hover,
-.post-list a:focus-visible {
-    color: var(--cyan);
-    text-decoration: underline;
-}
 
-.meta {
-    display: block;
-    font-size: 10px;
-    color: var(--mist);
-    margin-top: 6px;
-}
-
-section {
-    background-color: var(--slate);
-    clip-path: var(--pixel-corners);
-    padding: 24px;
-    margin-bottom: 24px;
-}
-
-footer {
-    text-align: center;
-    padding: 24px;
-    font-size: 10px;
-}
+/* ==========================================================
+   7. Forms
+   ========================================================== */
 
 form {
     display: flex;
@@ -194,6 +254,7 @@ textarea:focus {
     outline-offset: -3px;
 }
 
+/* Checkbox with its label, e.g. "Show my name" */
 .check {
     display: flex;
     align-items: center;
@@ -207,6 +268,7 @@ textarea:focus {
     accent-color: var(--cyan);
 }
 
+/* Small help text under fields */
 .hint {
     font-family: "Share Tech Mono", monospace;
     font-size: 18px;
@@ -218,36 +280,45 @@ textarea:focus {
     color: var(--cyan);
 }
 
-button,
-.button {
-    font: inherit;
-    align-self: flex-start;
-    margin-top: 16px;
-    padding: 12px 24px;
-    background-color: var(--cyan);
-    color: var(--ink);
-    border: none;
-    clip-path: var(--pixel-corners);
-    cursor: pointer;
+
+/* ==========================================================
+   8. Forum: post list
+   ========================================================== */
+
+.post-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
-button:hover,
-button:focus-visible,
-.button:hover,
-.button:focus-visible {
-    background-color: var(--grey-blue);
-    color: var(--white);
+.post-list li {
+    padding: 12px 0;
+    border-bottom: 2px solid var(--grey-blue);
 }
 
-button:active,
-.button:active {
-    transform: translateY(2px);
-}
-
-.button {
-    display: inline-block;
+.post-list a {
+    color: var(--ice);
     text-decoration: none;
 }
+
+.post-list a:hover,
+.post-list a:focus-visible {
+    color: var(--cyan);
+    text-decoration: underline;
+}
+
+/* "by … · 2h ago" lines */
+.meta {
+    display: block;
+    font-size: 10px;
+    color: var(--mist);
+    margin-top: 6px;
+}
+
+
+/* ==========================================================
+   9. Page-specific: account
+   ========================================================== */
 
 .account {
     text-align: center;
