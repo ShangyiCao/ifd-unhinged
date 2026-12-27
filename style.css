@@ -63,6 +63,20 @@
     --reading-size: 20px;
 }
 
+/* Alternative palette: peach and cream (light theme)
+   Pinks from Resurrect 64, https://lospec.com/palette-list/resurrect-64
+   plus an extra peach and cream. To try it, add data-theme="sweetie" to <html>. */
+:root[data-theme="peach"] {
+    --background: #f9b4a0;          /* warm peachy pink (extra) */
+    --panel-background: #fbe6cc;    /* warm cream (extra) */
+    --border: #cf657f;              /* rose */
+    --text: #2e222f;                /* deep plum, almost black */
+    --hint: #753c54;                /* dusky wine */
+    --meta: #a24b6f;                /* berry */
+    --title: #c32454;               /* raspberry */
+    --highlight: #831c5d;           /* deep magenta */
+}
+
 
 /* ==========================================================
    3. Base: page, headings, reading text
