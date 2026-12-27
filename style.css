@@ -4,7 +4,7 @@
    Sections:
      1. Fonts
      2. Colors and shared values
-     3. Base: page, headings
+     3. Base: page, headings, reading text
      4. Layout: header, main grid, panels, footer
      5. Navigation
      6. Buttons
@@ -31,7 +31,7 @@
         https://lospec.com/palette-list/endesga-32 */
     --ink: #181425;          /* near-black, slightly cool */
     --slate: #262b44;        /* slightly lighter dark */
-    --grey-blue: #5a6988;    /* muted, for less important text */
+    --grey-blue: #5a6988;    /* borders, dividers, hover backgrounds */
     --silver: #c0cbdc;
     --white: #ffffff;
     --yellow: #fee761;
@@ -59,7 +59,7 @@
 
 
 /* ==========================================================
-   3. Base: page, headings
+   3. Base: page, headings, reading text
    ========================================================== */
 
 body {
@@ -80,6 +80,14 @@ h2 {
     color: var(--yellow);
     margin-top: 0;
     font-size: 18px;
+}
+
+/* Longer text in the easy-to-read font,
+   e.g. posts, replies and the rules */
+.reading {
+    font-family: var(--reading-font);
+    font-size: var(--reading-size);
+    line-height: 1.6;
 }
 
 
@@ -128,8 +136,9 @@ main.single {
     max-width: 900px;
 }
 
-/* Panels */
-section {
+/* Panels: every section, plus the main post on post.html */
+section,
+.post {
     background-color: var(--slate);
     clip-path: var(--pixel-corners);
     padding: 24px;
@@ -320,13 +329,19 @@ textarea:focus {
     border-bottom: 2px solid var(--grey-blue);
 }
 
-.entry-list a {
+/* Calm links: ice text, cyan and underlined on hover.
+   Used for entry titles and any link with class plain-link,
+   e.g. "← Back to forum" */
+.entry-list a,
+.plain-link {
     color: var(--ice);
     text-decoration: none;
 }
 
 .entry-list a:hover,
-.entry-list a:focus-visible {
+.entry-list a:focus-visible,
+.plain-link:hover,
+.plain-link:focus-visible {
     color: var(--cyan);
     text-decoration: underline;
 }
@@ -339,38 +354,11 @@ textarea:focus {
     margin-top: 6px;
 }
 
-/* The main post on post.html */
-.post {
-    background-color: var(--slate);
-    clip-path: var(--pixel-corners);
-    padding: 24px;
-    margin-bottom: 24px;
-}
-
-/* Text of posts and replies */
-.post-body {
-    font-family: var(--reading-font);
-    font-size: var(--reading-size);
-    line-height: 1.6;
-}
-
 /* Divider between replies */
 .reply {
     border-top: 2px solid var(--grey-blue);
     padding-top: 12px;
     margin-top: 12px;
-}
-
-/* "← Back to forum" link */
-.back {
-    color: var(--ice);
-    text-decoration: none;
-}
-
-.back:hover,
-.back:focus-visible {
-    color: var(--cyan);
-    text-decoration: underline;
 }
 
 
