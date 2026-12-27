@@ -162,35 +162,29 @@ nav {
     justify-content: center;
     gap: 16px;
 }
-
-nav a{
+nav a {
     display: inline-block;
     padding: 12px 16px;
-    clip-path: var(--pixel-corners);
+    background-color: transparent;
     text-decoration: none;
-    background-color: var(--cyan);
-    color: var(--ink);
+    color: var(--cyan);
 }
 
 nav a:hover,
 nav a:focus-visible {
-    background-color: var(--grey-blue);
-    color: var(--white);
+    background-color: transparent;
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+    color: var(--silver);
 }
 
-nav a:active{
-    transform: translateY(2px);
-}
-
-nav a:focus-visible {
-    outline: 3px solid var(--ink);
-    outline-offset: -6px;
-}
-
-/* The current page (or section). Must come after hover. */
 nav a[aria-current] {
-    background-color: var(--yellow);
-    color: var(--ink);
+    background-color: transparent;
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+    color: var(--yellow);
 }
 
 
