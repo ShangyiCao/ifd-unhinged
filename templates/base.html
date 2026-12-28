@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}{% endblock %}IFD Unhinged</title>
+
+        <link rel="stylesheet" href="/static/style.css">
+        <script src="/static/theme.js"></script>
+    </head>
+
+    <body>
+        <header>
+            <h1>IFD Unhinged</h1>
+            <nav>
+                <a href="/"{% if nav == "home" %} aria-current="{{ current }}"{% endif %}>Home</a>
+                <a href="/forum"{% if nav == "forum" %} aria-current="{{ current }}"{% endif %}>Forum</a>
+                <a href="/account"{% if nav == "account" %} aria-current="{{ current }}"{% endif %}>Account</a>
+                <a href="/rules"{% if nav == "rules" %} aria-current="{{ current }}"{% endif %}>Rules</a>
+            </nav>
+        </header>
+
+        {% block content %}{% endblock %}
+
+        <footer>
+            <button type="button" id="theme-toggle">Switch theme</button>
+        </footer>
+    </body>
+</html>

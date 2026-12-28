@@ -1,73 +1,49 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>IFD Unhinged</title>
+{% extends "base.html" %}
 
-        <link rel="stylesheet" href="/static/style.css">
-        <script src="/static/theme.js"></script>
-    </head>
+{% block content %}
+    <main>
+        <aside class="left">
+            <section>
+                <h2>Home Office</h2>
+                <ol class="value-list">
+                    <li><span>1. Kira</span> <span class="value">X days</span></li>
+                    <li><span>2. Shangyi</span> <span class="value">Y days</span></li>
+                </ol>
+            </section>
+        </aside>
 
-    <body>
-        <header>
-            <h1>IFD Unhinged</h1>
-            <nav>
-                <a href="/" aria-current="page">Home</a>
-                <a href="/forum">Forum</a>
-                <a href="/account">Account</a>
-                <a href="/rules">Rules</a>
-            </nav>
-        </header>
-
-        <main>
-            <aside class="left">
-                <section>
-                    <h2>Home Office</h2>
-                    <ol class="value-list">
-                        <li><span>1. Kira</span> <span class="value">X days</span></li>
-                        <li><span>2. Shangyi</span> <span class="value">Y days</span></li>
-                    </ol>
-                </section>
-            </aside>
-
-            <div class="center">
-                <section>
-                    <h2>Welcome to IFD Unhinged</h2>
-                    <p>Something fancy goes here soon...</p>
-                </section>
-                <section>
-                    <h2>Latest posts</h2>
-                    <ul class="entry-list">
-                        <li>
-                            <a href="/post">Who keeps stealing the good mugs?</a>
-                            <span class="meta">by Anonymous · 2h ago</span>
-                        </li>
-                        <li>
-                            <a href="/post">Lunch?</a>
-                            <span class="meta">by Heinrich · 5h ago</span>
-                        </li>
-                        <li>
-                            <a href="/post">Euler is down again</a>
-                            <span class="meta">by Anonymous · yesterday</span>
-                        </li>
-                    </ul>
-                </section>
-            </div>
-            <aside class="right">
-                <section>
-                    <h2>Snack Wish List</h2>
-                    <ul>
-                        <li>Dark chocolate</li>
-                        <li>Potato chips (Plain)</li>
-                        <li>Mate</li>
-                    </ul>
-                </section>
-            </aside>
-        </main>
-
-        <footer>
-            <button type="button" id="theme-toggle">Switch theme</button>
-        </footer>
-    </body>
-</html>
+        <div class="center">
+            <section>
+                <h2>Welcome to IFD Unhinged</h2>
+                <p>Something fancy goes here soon...</p>
+            </section>
+            <section>
+                <h2>Latest posts</h2>
+                <ul class="entry-list">
+                    <li>
+                        <a href="/post">Who keeps stealing the good mugs?</a>
+                        <span class="meta">by Anonymous · 2h ago</span>
+                    </li>
+                    <li>
+                        <a href="/post">Lunch?</a>
+                        <span class="meta">by Heinrich · 5h ago</span>
+                    </li>
+                    <li>
+                        <a href="/post">Euler is down again</a>
+                        <span class="meta">by Anonymous · yesterday</span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+        <aside class="right">
+            <section>
+                <h2>Snack Wish List</h2>
+                <ul>
+                    <li>Dark chocolate</li>
+                    <li>Potato chips (Plain)</li>
+                    <li>Mate</li>
+                </ul>
+            </section>
+        </aside>
+    </main>
+{% endblock %}

@@ -1,73 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Post · IFD Unhinged</title>
+{% extends "base.html" %}
 
-        <link rel="stylesheet" href="/static/style.css">
-        <script src="/static/theme.js"></script>
-    </head>
+{% block title %}Post · {% endblock %}
 
-    <body>
-        <header>
-            <h1>IFD Unhinged</h1>
-            <nav>
-                <a href="/">Home</a>
-                <a href="/forum" aria-current="true">Forum</a>
-                <a href="/account">Account</a>
-                <a href="/rules">Rules</a>
-            </nav>
-        </header>
+{% block content %}
+    <main class="single">
+        <article class="post">
+            <h2>Who keeps stealing the good mugs?</h2>
+            <p class="meta">by Anonymous · <time datetime="2026-12-27T14:02">27 Dec, 14:02</time></p>
+            <div class="reading">
+                <p>There used to be six nice mugs by the coffee machine. Now there are two.</p>
+                <p>Please bring them back.</p>
+            </div>
+        </article>
 
-        <main class="single">
-            <p><a class="plain-link" href="/forum">← Back to forum</a></p>
+        <section class="replies">
+            <h2>Replies (2)</h2>
 
-            <article class="post">
-                <h2>Who keeps stealing the good mugs?</h2>
-                <p class="meta">by Anonymous · <time datetime="2026-12-27T14:02">27 Dec, 14:02</time></p>
+            <article class="reply">
+                <p class="meta">by Anonymous · <time datetime="2026-12-27T14:30">27 Dec, 14:30</time></p>
                 <div class="reading">
-                    <p>There used to be six nice mugs by the coffee machine. Now there are two.</p>
-                    <p>Please bring them back.</p>
+                    <p>Check the L-floor kitchen. Just saying.</p>
                 </div>
             </article>
 
-            <section class="replies">
-                <h2>Replies (2)</h2>
+            <article class="reply">
+                <p class="meta">by Anonymous · <time datetime="2026-12-27T15:10">27 Dec, 15:10</time></p>
+                <div class="reading">
+                    <p>I have one. I'll bring it back tomorrow, sorry!</p>
+                </div>
+            </article>
+        </section>
 
-                <article class="reply">
-                    <p class="meta">by Anonymous · <time datetime="2026-12-27T14:30">27 Dec, 14:30</time></p>
-                    <div class="reading">
-                        <p>Check the L-floor kitchen. Just saying.</p>
-                    </div>
-                </article>
+        <section>
+            <form action="#" method="post">
+                <label for="reply-body">Write a reply</label>
+                <textarea id="reply-body" name="body" rows="5" required></textarea>
 
-                <article class="reply">
-                    <p class="meta">by Anonymous · <time datetime="2026-12-27T15:10">27 Dec, 15:10</time></p>
-                    <div class="reading">
-                        <p>I have one. I'll bring it back tomorrow, sorry!</p>
-                    </div>
-                </article>
-            </section>
+                <label class="check">
+                    <input type="checkbox" id="reply-show-name" name="show_name">
+                    Show my name
+                </label>
+                <p class="hint">Replies are anonymous unless you tick this.</p>
 
-            <section>
-                <form action="#" method="post">
-                    <label for="reply-body">Write a reply</label>
-                    <textarea id="reply-body" name="body" rows="5" required></textarea>
-
-                    <label class="check">
-                        <input type="checkbox" id="reply-show-name" name="show_name">
-                        Show my name
-                    </label>
-                    <p class="hint">Replies are anonymous unless you tick this.</p>
-
-                    <button type="submit">Reply</button>
-                </form>
-            </section>
-        </main>
-        <footer>
-            <button type="button" id="theme-toggle">Switch theme</button>
-        </footer>
-    </body>
-</html>
+                <button type="submit">Reply</button>
+            </form>
+        </section>
+    </main>
+{% endblock %}
 
