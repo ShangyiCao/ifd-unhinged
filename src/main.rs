@@ -1,9 +1,16 @@
 use askama::Template;
+use axum::extract::State;
 use axum::{Router, response::Html, routing::get};
+use sqlx::sqlite::{SqliteConnectOptions, SqlitePool};
 use tower_http::services::ServeDir;
 
 #[tokio::main]
 async fn main() {
+    let options = SqliteConnectOptions::new()
+        .filename("ifd.db")
+        .create_if_missing(true);
+    let db = SqlitePool::connect_with(options).await.unwrap();
+    sqlx::migrate!().run(&db).await.unwrap();
     let app = Router::new()
         .route("/", get(index))
         .route("/forum", get(forum))
@@ -13,7 +20,8 @@ async fn main() {
         .route("/login", get(login))
         .route("/signup", get(signup))
         .route("/rules", get(rules))
-        .nest_service("/static", ServeDir::new("static"));
+        .nest_service("/static", ServeDir::new("static"))
+        .with_state(db);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
         .await
@@ -46,12 +54,31 @@ async fn index() -> Html<String> {
 struct ForumPage {
     nav: &'static str,
     current: &'static str,
+    posts: Vec<PostSummary>,
 }
 
-async fn forum() -> Html<String> {
+#[derive(sqlx::FromRow)]
+struct PostSummary {
+    title: String,
+    author: Option<String>,
+    created_at: String,
+}
+
+async fn forum(State(db): State<SqlitePool>) -> Html<String> {
+    let posts = sqlx::query_as::<_, PostSummary>(
+        "SELECT posts.title, users.username AS author, posts.created_at
+         FROM posts
+         LEFT JOIN users ON users.id = posts.author_id
+         ORDER BY posts.id DESC",
+    )
+    .fetch_all(&db)
+    .await
+    .unwrap();
+
     let page = ForumPage {
         nav: "forum",
         current: "page",
+        posts,
     };
     Html(page.render().unwrap())
 }
