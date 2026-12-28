@@ -65,7 +65,8 @@
 
 /* Alternative palette: peach and cream (light theme)
    Pinks from Resurrect 64, https://lospec.com/palette-list/resurrect-64
-   plus an extra peach and cream. To try it, add data-theme="sweetie" to <html>. */
+   plus an extra peach and cream. To try it, add data-theme="peach" to <html>,
+   or use the Switch theme button in the footer. */
 :root[data-theme="peach"] {
     --background: #f9b4a0;          /* warm peachy pink (extra) */
     --panel-background: #fbe6cc;    /* warm cream (extra) */
@@ -169,6 +170,22 @@ footer {
     text-align: center;
     padding: 24px;
     font-size: 10px;
+}
+
+/* "Switch theme": a quiet, link-style button */
+footer button {
+    padding: 0;
+    margin-top: 8px;
+    background-color: transparent;
+    color: var(--hint);
+    clip-path: none;
+    text-decoration: underline;
+}
+
+footer button:hover,
+footer button:focus-visible {
+    background-color: transparent;
+    color: var(--highlight);
 }
 
 
