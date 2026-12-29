@@ -1,0 +1,81 @@
+# IFD Unhinged
+
+A private forum for current and former IFD members.
+
+The code is open so that anyone in the group can check how anonymity works.
+This file explains it in plain words. If the code and this file ever disagree,
+the code is what actually runs, so please report the difference.
+
+## Anonymity and privacy
+
+### What the site stores about you
+
+| What | Stored | Why |
+|---|---|---|
+| Username | yes | to log in, and to show on posts where you tick "Show my name" |
+| Password | **no**, only an Argon2 hash of it | to check your password without knowing it |
+| Email, real name | **no** | not needed |
+| Which invite code you used | **no**, the code is deleted when used | so nobody can tell who invited whom |
+| Admin flag | yes | so admins can delete posts |
+| Login sessions | a hash of the session token, your user ID, the **date** it expires | to keep you logged in |
+| IP address, browser, "last active" time | **no** | they could link you to anonymous posts |
+
+### Anonymous posts
+
+- Posts and replies are **anonymous by default**. Your name is shown only if you
+  tick "Show my name".
+- An anonymous post is stored with **no link to your account**: its `author_id`
+  is empty (NULL). There is no hidden column, so admins can't look it up either.
+  Admins can delete posts, but they can't see who wrote an anonymous one.
+- When you post, the server checks your login cookie to make sure you're a member.
+  It uses this only for the check and doesn't write down who you are.
+- *Planned:* the time of an anonymous post is stored rounded, so it can't be matched
+  with when someone was online.
+
+### Logs
+
+- The server doesn't keep request logs: no record of who opened which page or
+  who sent which post.
+- When something breaks, the server prints the technical error message in its own
+  terminal. These messages never contain what you typed.
+
+### Cookies and browser storage
+
+- **One cookie**, `session`, set only when you log in. It holds a long random
+  token that proves you're logged in. It lasts 30 days or until you log out.
+  It's `HttpOnly` (scripts on the page can't read it) and `SameSite=Lax`
+  (other websites can't use it to post in your name). No tracking or analytics
+  cookies.
+- Your **theme choice** (dark or peach) is stored in your browser's localStorage.
+  It never leaves your browser.
+
+### Known issue
+
+- **Fonts load from Google Fonts.** Each page view asks Google's servers for the
+  fonts, which tells Google your IP address and that you visited this site.
+  *Planned fix:* serve the font files from this site.
+
+### What this can't protect against
+
+- **Whoever runs the server can change the code.** An admin could add logging back,
+  and you couldn't see that from the outside. Anonymity here relies on trust in the
+  admins, and on this code being open so you can check it.
+- **Systems in between**, like the hosting company or your workplace network, can
+  see that you visit the site (but not what you post, thanks to HTTPS).
+- **Your writing style.** In a group this small, people may recognize you by what
+  you write or how you write it.
+
+## Running it locally
+
+Needs Rust and the `sqlite3` command-line tool.
+
+```bash
+cargo run
+```
+
+Then open http://localhost:3000. The database `ifd.db` is created on the first run.
+To create an invite code:
+
+```bash
+sqlite3 ifd.db "INSERT INTO invite_codes VALUES ('some-code');"
+```
