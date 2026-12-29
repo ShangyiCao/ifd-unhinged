@@ -21,7 +21,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let app = Router::new()
         .route("/", get(pages::index))
         .route("/forum", get(forum::forum))
-        .route("/post", get(forum::post))
+        .route("/post/{id}", get(forum::post))
         .route(
             "/new_post",
             get(forum::new_post).post(forum::new_post_submit),

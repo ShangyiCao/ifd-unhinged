@@ -9,7 +9,7 @@
         <ul class="entry-list">
             {% for post in posts %}
             <li>
-                <a href="/post">{{ post.title }}</a>
+                <a href="/post/{{ post.id }}">{{ post.title }}</a>
                 <span class="meta">by {% if let Some(name) = post.author %}{{ name }}{% else %}Anonymous{% endif %} · {{ post.created_at }}</span>
             </li>
             {% endfor %}

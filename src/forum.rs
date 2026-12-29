@@ -1,5 +1,6 @@
 use askama::Template;
-use axum::extract::{Form, State};
+use axum::extract::{Form, Path, State};
+use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum_extra::extract::cookie::CookieJar;
 use serde::Deserialize;
@@ -20,6 +21,7 @@ struct ForumPage {
 
 #[derive(sqlx::FromRow)]
 struct PostSummary {
+    id: i64,
     title: String,
     author: Option<String>,
     created_at: String,
@@ -27,7 +29,7 @@ struct PostSummary {
 
 pub async fn forum(State(db): State<SqlitePool>) -> Result<Html<String>, AppError> {
     let posts = sqlx::query_as::<_, PostSummary>(
-        "SELECT posts.title, users.username AS author, posts.created_at
+        "SELECT posts.id, posts.title, users.username AS author, posts.created_at
          FROM posts
          LEFT JOIN users ON users.id = posts.author_id
          ORDER BY posts.id DESC",
@@ -42,20 +44,63 @@ pub async fn forum(State(db): State<SqlitePool>) -> Result<Html<String>, AppErro
     };
     Ok(Html(page.render()?))
 }
-
 #[derive(Template)]
 #[template(path = "post.html")]
 struct PostPage {
     nav: &'static str,
     current: &'static str,
+    post: Post,
+    replies: Vec<Reply>,
 }
 
-pub async fn post() -> Result<Html<String>, AppError> {
+#[derive(sqlx::FromRow)]
+struct Post {
+    title: String,
+    body: String,
+    author: Option<String>,
+    created_at: String,
+}
+
+#[derive(sqlx::FromRow)]
+struct Reply {
+    body: String,
+    author: Option<String>,
+    created_at: String,
+}
+
+pub async fn post(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Response, AppError> {
+    let post = sqlx::query_as::<_, Post>(
+        "SELECT posts.title, posts.body, users.username AS author, posts.created_at
+         FROM posts
+         LEFT JOIN users ON users.id = posts.author_id
+         WHERE posts.id = ?",
+    )
+    .bind(id)
+    .fetch_optional(&db)
+    .await?;
+
+    let Some(post) = post else {
+        return Ok((StatusCode::NOT_FOUND, "This post doesn't exist (anymore).").into_response());
+    };
+
+    let replies = sqlx::query_as::<_, Reply>(
+        "SELECT replies.body, users.username AS author, replies.created_at
+         FROM replies
+         LEFT JOIN users ON users.id = replies.author_id
+         WHERE replies.post_id = ?
+         ORDER BY replies.id",
+    )
+    .bind(id)
+    .fetch_all(&db)
+    .await?;
+
     let page = PostPage {
         nav: "forum",
         current: "true",
+        post,
+        replies,
     };
-    Ok(Html(page.render()?))
+    Ok(Html(page.render()?).into_response())
 }
 
 #[derive(Template)]

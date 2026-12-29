@@ -121,6 +121,11 @@ h2 {
     line-height: 1.6;
 }
 
+/* Text people wrote: show their line breaks */
+.keep-lines {
+    white-space: pre-wrap;
+}
+
 
 /* ==========================================================
    4. Layout: header, main grid, panels, footer

@@ -4,30 +4,20 @@
 
 {% block content %}
     <article class="post">
-        <h2>Who keeps stealing the good mugs?</h2>
-        <p class="meta">by Anonymous · <time datetime="2026-12-27T14:02">27 Dec, 14:02</time></p>
-        <div class="reading">
-            <p>There used to be six nice mugs by the coffee machine. Now there are two.</p>
-            <p>Please bring them back.</p>
-        </div>
+        <h2>{{ post.title }}</h2>
+        <p class="meta">by {% if let Some(name) = post.author %}{{ name }}{% else %}Anonymous{% endif %} · <time datetime="{{ post.created_at }}">{{ post.created_at }}</time></p>
+        <div class="reading keep-lines">{{ post.body }}</div>
     </article>
 
     <section class="replies">
-        <h2>Replies (2)</h2>
+        <h2>Replies ({{ replies.len() }})</h2>
 
-        <article class="reply">
-            <p class="meta">by Anonymous · <time datetime="2026-12-27T14:30">27 Dec, 14:30</time></p>
-            <div class="reading">
-                <p>Check the L-floor kitchen. Just saying.</p>
-            </div>
-        </article>
-
-        <article class="reply">
-            <p class="meta">by Anonymous · <time datetime="2026-12-27T15:10">27 Dec, 15:10</time></p>
-            <div class="reading">
-                <p>I have one. I'll bring it back tomorrow, sorry!</p>
-            </div>
-        </article>
+        {% for reply in replies %}
+            <article class="reply">
+                <p class="meta">by {% if let Some(name) = reply.author %}{{ name }}{% else %}Anonymous{% endif %} · <time datetime="{{ reply.created_at }}">{{ reply.created_at }}</time></p>
+                <div class="reading keep-lines">{{ reply.body }}</div>
+            </article>
+        {% endfor %}
     </section>
 
     <section>
