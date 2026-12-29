@@ -1,49 +1,49 @@
 {% extends "base.html" %}
 
-{% block content %}
-    <main>
-        <aside class="left">
-            <section>
-                <h2>Home Office</h2>
-                <ol class="value-list">
-                    <li><span>1. Kira</span> <span class="value">X days</span></li>
-                    <li><span>2. Shangyi</span> <span class="value">Y days</span></li>
-                </ol>
-            </section>
-        </aside>
+{% block main_class %} class="columns"{% endblock %}
 
-        <div class="center">
-            <section>
-                <h2>Welcome to IFD Unhinged</h2>
-                <p>Something fancy goes here soon...</p>
-            </section>
-            <section>
-                <h2>Latest posts</h2>
-                <ul class="entry-list">
-                    <li>
-                        <a href="/post">Who keeps stealing the good mugs?</a>
-                        <span class="meta">by Anonymous · 2h ago</span>
-                    </li>
-                    <li>
-                        <a href="/post">Lunch?</a>
-                        <span class="meta">by Heinrich · 5h ago</span>
-                    </li>
-                    <li>
-                        <a href="/post">Euler is down again</a>
-                        <span class="meta">by Anonymous · yesterday</span>
-                    </li>
-                </ul>
-            </section>
-        </div>
-        <aside class="right">
-            <section>
-                <h2>Snack Wish List</h2>
-                <ul>
-                    <li>Dark chocolate</li>
-                    <li>Potato chips (Plain)</li>
-                    <li>Mate</li>
-                </ul>
-            </section>
-        </aside>
-    </main>
+{% block content %}
+    <aside class="left">
+        <section>
+            <h2>Home Office</h2>
+            <ol class="value-list">
+                <li><span>1. Kira</span> <span class="value">X days</span></li>
+                <li><span>2. Shangyi</span> <span class="value">Y days</span></li>
+            </ol>
+        </section>
+    </aside>
+
+    <div class="center">
+        <section>
+            <h2>Welcome to IFD Unhinged</h2>
+            <p>Something fancy goes here soon...</p>
+        </section>
+        <section>
+            <h2>Latest posts</h2>
+            <ul class="entry-list">
+                <li>
+                    <a href="/post">Who keeps stealing the good mugs?</a>
+                    <span class="meta">by Anonymous · 2h ago</span>
+                </li>
+                <li>
+                    <a href="/post">Lunch?</a>
+                    <span class="meta">by Heinrich · 5h ago</span>
+                </li>
+                <li>
+                    <a href="/post">Euler is down again</a>
+                    <span class="meta">by Anonymous · yesterday</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+    <aside class="right">
+        <section>
+            <h2>Snack Wish List</h2>
+            <ul>
+                <li>Dark chocolate</li>
+                <li>Potato chips (Plain)</li>
+                <li>Mate</li>
+            </ul>
+        </section>
+    </aside>
 {% endblock %}

@@ -3,29 +3,27 @@
 {% block title %}Sign up · {% endblock %}
 
 {% block content %}
-    <main class="single">
-        <section>
-            <h2>Sign up</h2>
-            {% if let Some(error) = error %}
-                <p class="error">{{ error }}</p>
-            {% endif %}
-            <form action="/signup" method="post">
-                <label for="signup-username">Username</label>
-                <input type="text" id="signup-username" name="username" autocomplete="username" value="{{ username }}" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required>
-                <p class="hint">3–20 characters: letters, numbers and _</p>
+    <section>
+        <h2>Sign up</h2>
+        {% if let Some(error) = error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        <form action="/signup" method="post">
+            <label for="signup-username">Username</label>
+            <input type="text" id="signup-username" name="username" autocomplete="username" value="{{ username }}" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required>
+            <p class="hint">3–20 characters: letters, numbers and _</p>
 
-                <label for="signup-password">Password</label>
-                <input type="password" id="signup-password" name="password" autocomplete="new-password"
-                    minlength="8" required>
-                <p class="hint">At least 8 characters</p>
+            <label for="signup-password">Password</label>
+            <input type="password" id="signup-password" name="password" autocomplete="new-password"
+                minlength="8" required>
+            <p class="hint">At least 8 characters</p>
 
-                <label for="invite">Invite code</label>
-                <input type="text" id="invite" name="invite_code" autocomplete="off" required>
-                <p class="hint">Sign up only for (former) IFD members</p>
+            <label for="invite">Invite code</label>
+            <input type="text" id="invite" name="invite_code" autocomplete="off" required>
+            <p class="hint">Sign up only for (former) IFD members</p>
 
-                <button type="submit">Create account</button>
-            </form>
-            <p class="hint">Already have an account? <a href="/login">Log in</a></p>
-        </section>
-    </main>
+            <button type="submit">Create account</button>
+        </form>
+        <p class="hint">Already have an account? <a href="/login">Log in</a></p>
+    </section>
 {% endblock %}

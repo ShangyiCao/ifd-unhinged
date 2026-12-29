@@ -133,16 +133,21 @@ header {
     border-bottom: 4px solid var(--border);
 }
 
-/* Three columns on wide screens (main page) */
+/* Every page: one centered column */
 main {
-    max-width: 1500px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 24px;
     display: grid;
-    grid-template-columns: 1fr 2fr 1fr;
-    grid-template-areas: "left center right";
     gap: 24px;
     align-items: start;
+}
+
+/* Three columns on wide screens (home page) */
+main.columns {
+    max-width: 1500px;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-areas: "left center right";
 }
 
 .left   { grid-area: left; }
@@ -151,20 +156,13 @@ main {
 
 /* One column on narrow screens */
 @media (max-width: 900px) {
-    main {
+    main.columns {
         grid-template-columns: 1fr;
         grid-template-areas:
             "center"
             "left"
             "right";
     }
-}
-
-/* One column on every screen (all other pages) */
-main.single {
-    grid-template-columns: 1fr;
-    grid-template-areas: none;
-    max-width: 900px;
 }
 
 /* Panels: every section, plus the main post on post.html */

@@ -3,25 +3,23 @@
 {% block title %}Log in · {% endblock %}
 
 {% block content %}
-    <main class="single">
-        <section>
-            <h2>Log in</h2>
-            {% if signed_up %}
-                <p class="notice">Account created! You can log in now.</p>
-            {% endif %}
-            {% if let Some(error) = error %}
-                <p class="error">{{ error }}</p>
-            {% endif %}
-            <form action="/login" method="post">
-                <label for="login-username">Username</label>
-                <input type="text" id="login-username" name="username" autocomplete="username" value="{{ username }}" required>
+    <section>
+        <h2>Log in</h2>
+        {% if signed_up %}
+            <p class="notice">Account created! You can log in now.</p>
+        {% endif %}
+        {% if let Some(error) = error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        <form action="/login" method="post">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" name="username" autocomplete="username" value="{{ username }}" required>
 
-                <label for="login-password">Password</label>
-                <input type="password" id="login-password" name="password" autocomplete="current-password" required>
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" autocomplete="current-password" required>
 
-                <button type="submit">Log in</button>
-            </form>
-            <p class="hint">No account yet? <a href="/signup">Sign up</a></p>
-        </section>
-    </main>
+            <button type="submit">Log in</button>
+        </form>
+        <p class="hint">No account yet? <a href="/signup">Sign up</a></p>
+    </section>
 {% endblock %}
