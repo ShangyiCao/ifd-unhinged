@@ -42,7 +42,7 @@ and retro games.
   `.reading`), loaded with `@import` at the top of style.css.
 - Colors: the palette is defined in `:root` (Endesga 32 plus extras). The rest of
   the file uses only the **role** variables: `--background`, `--panel-background`,
-  `--border`, `--text`, `--hint`, `--meta`, `--title`, `--highlight`.
+  `--border`, `--text`, `--secondary`, `--title`, `--highlight`.
   The peach theme lives in `:root[data-theme="peach"]`.
 - Text contrast must be at least 4.5:1 (WCAG), in both themes.
 - Class names describe structure, not content: `value-list`, `entry-list`,
