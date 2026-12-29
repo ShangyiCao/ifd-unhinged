@@ -1,6 +1,6 @@
 use argon2::{Argon2, password_hash::PasswordHasher};
 use askama::Template;
-use axum::extract::{Form, State};
+use axum::extract::{Form, Query, State};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 use sqlx::SqlitePool;
@@ -29,12 +29,20 @@ pub async fn account() -> Result<Html<String>, AppError> {
 struct LoginPage {
     nav: &'static str,
     current: &'static str,
+    signed_up: bool,
 }
 
-pub async fn login() -> Result<Html<String>, AppError> {
+#[derive(Deserialize)]
+pub struct LoginQuery {
+    #[serde(default)]
+    signed_up: bool,
+}
+
+pub async fn login(Query(query): Query<LoginQuery>) -> Result<Html<String>, AppError> {
     let page = LoginPage {
         nav: "account",
         current: "true",
+        signed_up: query.signed_up,
     };
     Ok(Html(page.render()?))
 }
@@ -127,5 +135,5 @@ pub async fn signup_submit(
     }
 
     tx.commit().await?;
-    Ok(Redirect::to("/login").into_response())
+    Ok(Redirect::to("/login?signed_up=true").into_response())
 }

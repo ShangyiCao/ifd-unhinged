@@ -6,6 +6,9 @@
     <main class="single">
         <section>
             <h2>Log in</h2>
+            {% if signed_up %}
+                <p class="notice">Account created! You can log in now.</p>
+            {% endif %}
             <form action="#" method="post">
                 <label for="login-username">Username</label>
                 <input type="text" id="login-username" name="username" autocomplete="username" required>
