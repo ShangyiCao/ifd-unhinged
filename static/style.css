@@ -54,13 +54,12 @@
     --panel-background: var(--slate);   /* header and panels */
     --border: var(--grey-blue);         /* borders, dividers, button hover */
     --text: var(--ice);                 /* normal text */
-    --hint: var(--silver);            /* hints, menu hover */
-    --meta: var(--mist);              /* meta lines: "by … · 2h ago" */
+    --secondary: var(--mist);           /* hints, meta lines, menu hover */
     --title: var(--yellow);             /* headings, labels, current menu item */
     --highlight: var(--cyan);           /* links, buttons, focus, checkbox */
 
     --reading-font: "Share Tech Mono", monospace;
-    --reading-size: 20px;
+    --reading-size: 24px;
 }
 
 /* Alternative palette: peach and cream (light theme)
@@ -72,8 +71,7 @@
     --panel-background: #fbe6cc;    /* warm cream (extra) */
     --border: #cf657f;              /* rose */
     --text: #2e222f;                /* deep plum, almost black */
-    --hint: #753c54;                /* dusky wine */
-    --meta: #a24b6f;                /* berry */
+    --secondary: #753c54;           /* dusky wine */
     --title: #c32454;               /* raspberry */
     --highlight: #831c5d;           /* deep magenta */
 }
@@ -177,7 +175,7 @@ footer button {
     padding: 0;
     margin-top: 8px;
     background-color: transparent;
-    color: var(--hint);
+    color: var(--secondary);
     clip-path: none;
     text-decoration: underline;
 }
@@ -213,7 +211,7 @@ nav a:focus-visible {
     text-decoration: underline;
     text-decoration-thickness: 4px;
     text-underline-offset: 8px;
-    color: var(--hint);
+    color: var(--secondary);
 }
 
 nav a[aria-current] {
@@ -312,13 +310,19 @@ textarea:focus {
     accent-color: var(--highlight);
 }
 
-/* Small help text under fields */
-.hint {
+/* Short messages in forms: hint, error and success.
+   Same look, different color. */
+.hint,
+.error,
+.notice {
     font-family: var(--reading-font);
     font-size: var(--reading-size);
-    color: var(--hint);
     margin: 0;
 }
+
+.hint   { color: var(--secondary); }
+.error  { color: var(--title); }
+.notice { color: var(--highlight); }
 
 .hint a {
     color: var(--highlight);
@@ -381,7 +385,7 @@ textarea:focus {
 .meta {
     display: block;
     font-size: 10px;
-    color: var(--meta);
+    color: var(--secondary);
     margin-top: 6px;
 }
 
@@ -403,11 +407,4 @@ textarea:focus {
 
 .account .button {
     margin: 8px 0 24px;
-}
-
-.error {
-    font-family: var(--reading-font);
-    font-size: var(--reading-size);
-    color: var(--title);
-    margin: 0;
 }
