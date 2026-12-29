@@ -1,7 +1,10 @@
 use askama::Template;
+use axum::extract::State;
 use axum::response::Html;
+use sqlx::SqlitePool;
 
 use crate::error::AppError;
+use crate::forum::{self, PostSummary};
 
 // Home
 
@@ -10,12 +13,14 @@ use crate::error::AppError;
 struct IndexPage {
     nav: &'static str,
     current: &'static str,
+    posts: Vec<PostSummary>,
 }
 
-pub async fn index() -> Result<Html<String>, AppError> {
+pub async fn index(State(db): State<SqlitePool>) -> Result<Html<String>, AppError> {
     let page = IndexPage {
         nav: "home",
         current: "page",
+        posts: forum::post_summaries(&db, Some(10)).await?,
     };
     Ok(Html(page.render()?))
 }

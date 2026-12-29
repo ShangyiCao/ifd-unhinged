@@ -20,22 +20,35 @@ struct ForumPage {
 }
 
 #[derive(sqlx::FromRow)]
-struct PostSummary {
-    id: i64,
-    title: String,
-    author: Option<String>,
-    created_at: String,
+pub struct PostSummary {
+    pub id: i64,
+    pub title: String,
+    pub author: Option<String>,
+    pub created_at: String,
+    pub reply_count: i64,
+}
+/// The newest posts first. `limit: None` means all of them.
+pub async fn post_summaries(
+    db: &SqlitePool,
+    limit: Option<i64>,
+) -> Result<Vec<PostSummary>, AppError> {
+    let posts = sqlx::query_as::<_, PostSummary>(
+        "SELECT posts.id, posts.title, users.username AS author, posts.created_at,
+                (SELECT COUNT(*) FROM replies WHERE replies.post_id = posts.id) AS reply_count
+         FROM posts
+         LEFT JOIN users ON users.id = posts.author_id
+         ORDER BY posts.id DESC
+         LIMIT ?",
+    )
+    // In SQLite, LIMIT -1 means "no limit".
+    .bind(limit.unwrap_or(-1))
+    .fetch_all(db)
+    .await?;
+    Ok(posts)
 }
 
 pub async fn forum(State(db): State<SqlitePool>) -> Result<Html<String>, AppError> {
-    let posts = sqlx::query_as::<_, PostSummary>(
-        "SELECT posts.id, posts.title, users.username AS author, posts.created_at
-         FROM posts
-         LEFT JOIN users ON users.id = posts.author_id
-         ORDER BY posts.id DESC",
-    )
-    .fetch_all(&db)
-    .await?;
+    let posts = post_summaries(&db, None).await?;
 
     let page = ForumPage {
         nav: "forum",
@@ -44,6 +57,7 @@ pub async fn forum(State(db): State<SqlitePool>) -> Result<Html<String>, AppErro
     };
     Ok(Html(page.render()?))
 }
+
 #[derive(Template)]
 #[template(path = "post.html")]
 struct PostPage {

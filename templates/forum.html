@@ -10,7 +10,7 @@
             {% for post in posts %}
             <li>
                 <a href="/post/{{ post.id }}">{{ post.title }}</a>
-                <span class="meta">by {% if let Some(name) = post.author %}{{ name }}{% else %}Anonymous{% endif %} · {{ post.created_at }}</span>
+                <span class="meta">by {% if let Some(name) = post.author %}{{ name }}{% else %}Anonymous{% endif %} · {{ post.created_at }} · {{ post.reply_count }} {% if post.reply_count == 1 %}reply{% else %}replies{% endif %}</span>
             </li>
             {% endfor %}
         </ul>

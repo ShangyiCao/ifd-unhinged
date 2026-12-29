@@ -21,19 +21,14 @@
         <section>
             <h2>Latest posts</h2>
             <ul class="entry-list">
+                {% for post in posts %}
                 <li>
-                    <a href="/post">Who keeps stealing the good mugs?</a>
-                    <span class="meta">by Anonymous · 2h ago</span>
+                    <a href="/post/{{ post.id }}">{{ post.title }}</a>
+                    <span class="meta">by {% if let Some(name) = post.author %}{{ name }}{% else %}Anonymous{% endif %} · {{ post.created_at }}</span>
                 </li>
-                <li>
-                    <a href="/post">Lunch?</a>
-                    <span class="meta">by Heinrich · 5h ago</span>
-                </li>
-                <li>
-                    <a href="/post">Euler is down again</a>
-                    <span class="meta">by Anonymous · yesterday</span>
-                </li>
+                {% endfor %}
             </ul>
+            <a class="plain-link" href="/forum">All posts →</a>
         </section>
     </div>
     <aside class="right">
