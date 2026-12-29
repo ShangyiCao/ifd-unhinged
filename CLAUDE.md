@@ -19,8 +19,13 @@ and retro games.
   "Show my name" checkbox (`show_name`) is ticked.
 - Anonymous posts and replies must **not** be linked to an account in the database.
   Admins can delete posts, but they can never see who wrote them.
-- Don't log IP addresses or exact times for posting requests. Store rounded
-  timestamps for anonymous posts. Use no analytics or trackers.
+- Don't log IP addresses or exact times for posting requests. Use no analytics,
+  trackers or third-party requests (fonts are self-hosted for this reason).
+- All post and reply times are stored rounded down to the full hour. Post lists are
+  sorted by newest post (the owner decided against sorting by newest reply).
+- Sessions store only a hashed token, the user ID and an expiry **date**: no IP,
+  no browser info, no "last active" time.
+- `README.md` explains the privacy design to the group. Keep it in sync with the code.
 - Point out every place where identifying information could leak.
 - Be honest in the wording shown to users: no promises that no website can keep.
   The plan is to open-source the code so the group can check it.
@@ -29,8 +34,12 @@ and retro games.
 
 ## Frontend
 
-- Plain HTML, CSS and JS. Pages: index, forum, post, new_post, rules, account
-  (hub page with links to log in and sign up), login, signup.
+- Askama templates in `templates/`, CSS, JS and fonts in `static/` (served at
+  `/static/`). Pages: index (`/`), forum, post (`/post/{id}`), new_post, rules,
+  account (shows who's logged in, or links to log in and sign up), login, signup.
+- `base.html` holds the head, header, nav, `<main>` and footer. Pages fill the
+  `title` and `content` blocks. `main` is one column by default; the home page
+  adds `class="columns"` through the `main_class` block.
 - The nav is the same on every page: Home, Forum, Account, Rules.
   `aria-current="page"` marks the current page; `"true"` marks a sub-page
   (post and new_post → Forum; login and signup → Account).
@@ -39,14 +48,16 @@ and retro games.
 - `style.css` is **one file** on purpose, divided into numbered sections with a
   table of contents at the top. Keep it that way.
 - Fonts: Press Start 2P (headings and UI), Share Tech Mono (reading text,
-  `.reading`), loaded with `@import` at the top of style.css.
+  `.reading`). Self-hosted in `static/fonts/` with their OFL licenses, loaded
+  with `@font-face`. Never load anything from Google or other third parties.
 - Colors: the palette is defined in `:root` (Endesga 32 plus extras). The rest of
   the file uses only the **role** variables: `--background`, `--panel-background`,
   `--border`, `--text`, `--secondary`, `--title`, `--highlight`.
   The peach theme lives in `:root[data-theme="peach"]`.
 - Text contrast must be at least 4.5:1 (WCAG), in both themes.
 - Class names describe structure, not content: `value-list`, `entry-list`,
-  `reading`, `plain-link`, `meta`, `hint`.
+  `reading`, `keep-lines` (user-written text with line breaks), `plain-link`,
+  `meta`, `columns`. Form messages share one rule: `hint`, `error`, `notice`.
 - Use semantic HTML, and pick heading levels by structure, not by size.
 - The `section.fancy` block on the home page is on hold. The plan is an RPG-style
   top-down tile scene of the group's two offices (different floors of the same
@@ -54,16 +65,41 @@ and retro games.
 
 ## Backend (Rust)
 
-Tools: **Axum** (web framework) on **Tokio**, **Askama** templates (shared
-header, nav and footer), **SQLite** via **sqlx**, **argon2** for password hashing.
-`cargo run` serves the site on http://localhost:3000.
+Tools: **Axum** (web framework) on **Tokio**, **Askama** templates, **SQLite** via
+**sqlx**, **argon2** for password hashing, **axum-extra** cookies, **rand** and
+**sha2** for session tokens.
+`cargo run` serves the site on http://localhost:3000. After changing `.rs` files
+or templates, the server must be restarted; `static/` and database changes don't
+need a restart. If the owner reports something not working, check first whether
+the running server is older than the code.
+
+Code layout in `src/`:
+- `main.rs`: database setup, migrations, router
+- `pages.rs`: home, rules
+- `forum.rs`: post lists (`post_summaries`, shared with the home page), post page,
+  new posts, replies
+- `account.rs`: account page, sign up, log in, log out
+- `session.rs`: sessions and the login cookie (24 h, HttpOnly, SameSite=Lax)
+- `error.rs`: `AppError`. Unexpected failures become a 500 page; the details are
+  printed to the terminal, never with user input in them. No `unwrap` in handlers.
+
+Database: migrations in `migrations/`. Never edit a migration that has already run;
+add a new numbered file instead. `ifd.db` is git-ignored. `seed.sql` holds test data
+for a fresh database only.
 
 Roadmap:
-1. Setup: "Hello" from Axum ← in progress
-2. Serve the real pages, CSS and JS through Axum
-3. One shared base template for the header, nav and footer
-4. Database: users, posts, replies, invite codes
-5. Sign up and log in (hashed passwords, sessions)
-6. Real posting and replies, anonymous by default with no account link
-7. Privacy: no request logging for posting, rounded timestamps
-8. Go online: a VPS with HTTPS
+1. Setup: "Hello" from Axum ✓
+2. Serve the real pages, CSS and JS through Axum ✓
+3. One shared base template for the header, nav and footer ✓
+4. Database: users, posts, replies, invite codes ✓
+5. Sign up, log in, log out (hashed passwords, sessions) ✓
+6. Real posting and replies, anonymous by default with no account link ✓
+   (rounded timestamps were done here too)
+7. Privacy: make sure nothing logs who sends a post: our own terminal output,
+   and later the web server and hosting ← next
+8. Go online: a VPS with HTTPS. Then add `.secure(true)` to the session cookie,
+   and set the server's time zone (times use SQLite's `localtime`).
+
+Ideas for later: after logging in, return to the page that needed it
+(`/login?next=...`, only accepting paths on this site); a styled 404 page;
+WOFF2 fonts; an admin way to delete posts and create invite codes.
