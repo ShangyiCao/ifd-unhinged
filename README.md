@@ -29,8 +29,13 @@ the code is what actually runs, so please report the difference.
   Admins can delete posts, but they can't see who wrote an anonymous one.
 - When you post, the server checks your login cookie to make sure you're a member.
   It uses this only for the check and doesn't write down who you are.
-- *Planned:* the time of an anonymous post is stored rounded, so it can't be matched
-  with when someone was online.
+- The times of all posts and replies are stored **rounded down to the full hour**
+  (a post written at 21:06 shows 21:00), so they can't be matched exactly with
+  when someone was online.
+- Post lists are sorted by **newest post**, not by newest reply. Times only have
+  hour precision, so sorting by reply time would often be ambiguous.
+- Post numbers count up (1, 2, 3…), so the **order** of posts and replies is
+  visible. This narrows down *when* something was posted, but not *who* posted it.
 
 ### Logs
 
