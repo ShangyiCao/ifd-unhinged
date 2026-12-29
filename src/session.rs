@@ -48,7 +48,7 @@ pub async fn current_user(db: &SqlitePool, jar: &CookieJar) -> Result<Option<Use
     };
 
     let user = sqlx::query_as::<_, User>(
-        "SELECT user.id, users.username
+        "SELECT users.id, users.username
          FROM sessions
          JOIN users ON users.id = sessions.user_id
          WHERE sessions.token_hash = ? AND sessions.expires_on >= date('now')",
