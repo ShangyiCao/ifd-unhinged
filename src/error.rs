@@ -31,3 +31,9 @@ impl From<argon2::password_hash::Error> for AppError {
         AppError(format!("password hashing: {error}"))
     }
 }
+
+impl From<argon2::password_hash::phc::Error> for AppError {
+    fn from(error: argon2::password_hash::phc::Error) -> Self {
+        AppError(format!("stored password hash: {error}"))
+    }
+}
