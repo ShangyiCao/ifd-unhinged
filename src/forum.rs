@@ -27,6 +27,7 @@ pub struct PostSummary {
     pub created_at: String,
     pub reply_count: i64,
 }
+
 /// The newest posts first. `limit: None` means all of them.
 pub async fn post_summaries(
     db: &SqlitePool,
