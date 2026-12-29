@@ -1,8 +1,9 @@
-use crate::error::AppError;
 use askama::Template;
 use axum::extract::State;
 use axum::response::Html;
 use sqlx::SqlitePool;
+
+use crate::error::AppError;
 
 // Forum
 

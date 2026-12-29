@@ -1,10 +1,11 @@
-use crate::error::AppError;
 use argon2::{Argon2, password_hash::PasswordHasher};
 use askama::Template;
 use axum::extract::{Form, State};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 use sqlx::SqlitePool;
+
+use crate::error::AppError;
 
 // Account
 
