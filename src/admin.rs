@@ -5,6 +5,7 @@ use axum_extra::extract::cookie::CookieJar;
 use serde::Deserialize;
 use sqlx::SqlitePool;
 
+use crate::account;
 use crate::error::AppError;
 use crate::session;
 
@@ -70,4 +71,43 @@ pub async fn delete_reply(
         Some(post_id) => Ok(Redirect::to(&format!("/post/{post_id}")).into_response()),
         None => Ok(Redirect::to("/forum").into_response()),
     }
+}
+
+// Invite codes (shown on the account page in admin mode)
+
+/// Creates a new random invite code, like "3f9a-c21b-77de", and shows it once.
+pub async fn create_invite(
+    State(db): State<SqlitePool>,
+    jar: CookieJar,
+) -> Result<Response, AppError> {
+    let Some(admin) = session::current_admin(&db, &jar).await? else {
+        return Ok(forbidden());
+    };
+
+    let [a, b, c]: [u16; 3] = rand::random();
+    let code = format!("{a:04x}-{b:04x}-{c:04x}");
+
+    sqlx::query("INSERT INTO invite_codes (code) VALUES (?)")
+        .bind(&code)
+        .execute(&db)
+        .await?;
+
+    // Show the account page directly instead of redirecting,
+    // so the code never appears in a URL or the browser history.
+    let page = account::render_account(&db, Some(admin), Some(code)).await?;
+    Ok(page.into_response())
+}
+
+/// Deletes all unused invite codes.
+pub async fn delete_all_invites(
+    State(db): State<SqlitePool>,
+    jar: CookieJar,
+) -> Result<Response, AppError> {
+    if session::current_admin(&db, &jar).await?.is_none() {
+        return Ok(forbidden());
+    }
+
+    sqlx::query("DELETE FROM invite_codes").execute(&db).await?;
+
+    Ok(Redirect::to("/account#invites").into_response())
 }

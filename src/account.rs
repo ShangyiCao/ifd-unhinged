@@ -18,16 +18,40 @@ struct AccountPage {
     nav: &'static str,
     current: &'static str,
     user: Option<User>,
+    invite_count: i64,
+    new_code: Option<String>,
 }
 
 pub async fn account(
     State(db): State<SqlitePool>,
     jar: CookieJar,
 ) -> Result<Html<String>, AppError> {
+    let user = session::current_user(&db, &jar).await?;
+    render_account(&db, user, None).await
+}
+
+/// Builds the account page. `new_code` is an invite code that was just created:
+/// it's shown this one time only.
+pub async fn render_account(
+    db: &SqlitePool,
+    user: Option<User>,
+    new_code: Option<String>,
+) -> Result<Html<String>, AppError> {
+    // Only admins in admin mode see how many invite codes are unused.
+    let invite_count = if user.as_ref().is_some_and(|user| user.acting_as_admin()) {
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM invite_codes")
+            .fetch_one(db)
+            .await?
+    } else {
+        0
+    };
+
     let page = AccountPage {
         nav: "account",
         current: "page",
-        user: session::current_user(&db, &jar).await?,
+        user,
+        invite_count,
+        new_code,
     };
     Ok(Html(page.render()?))
 }

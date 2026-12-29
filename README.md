@@ -66,6 +66,31 @@ the code is what actually runs, so please report the difference.
 - **Your writing style.** In a group this small, people may recognize you by what
   you write or how you write it.
 
+## For admins
+
+### Admin mode
+
+Admins see the admin tools only after clicking **Switch to admin mode** on the
+account page. Admin mode is off again after logging out. In admin mode you can
+delete posts and replies, and manage invite codes.
+
+To make someone an admin (on purpose, there is no button for this):
+
+```bash
+sqlite3 ifd.db "UPDATE users SET is_admin = 1 WHERE username = 'their-name';"
+```
+
+### Invite codes
+
+- Create codes on the account page, in admin mode. A new code is shown **once**:
+  copy it right away. After that, the page only shows how many codes are unused.
+- Send each code to **one** person you know is a current or former IFD member,
+  privately (in person or a direct message, never in a group chat).
+- Each code works once. It is deleted when someone signs up with it, and nothing
+  records who used which code, or who created it.
+- **Delete all unused codes** if one may have reached the wrong person, then
+  create new ones for whoever still needs them.
+
 ## Running it locally
 
 Needs Rust and the `sqlite3` command-line tool.
@@ -75,7 +100,8 @@ cargo run
 ```
 
 Then open http://localhost:3000. The database `ifd.db` is created on the first run.
-To create an invite code:
+For the very first account, create an invite code by hand, then make that
+account an admin (see above):
 
 ```bash
 sqlite3 ifd.db "INSERT INTO invite_codes VALUES ('some-code');"

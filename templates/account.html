@@ -7,18 +7,15 @@
         {% if let Some(user) = user %}
             <h2>Hi, {{ user.username }}!</h2>
             <p>You're logged in.</p>
-            {% if user.is_admin && user.admin_mode %}
-                <p>Admin mode is <strong>on</strong>: you can delete posts and replies.</p>
-            {% endif %}
             <div class="button-row">
                 {% if user.is_admin %}
                     <form action="/admin/mode" method="post">
                         {% if user.admin_mode %}
                             <input type="hidden" name="on" value="false">
-                            <button type="submit">Switch back to normal</button>
+                            <button type="submit">Leave admin mode</button>
                         {% else %}
                             <input type="hidden" name="on" value="true">
-                            <button type="submit">Switch to admin mode</button>
+                            <button type="submit">Enter admin mode</button>
                         {% endif %}
                     </form>
                 {% endif %}
@@ -35,5 +32,29 @@
             <a class="button" href="/signup">Sign up</a>
         {% endif %}
     </section>
+
+    {% if let Some(user) = user %}
+        {% if user.acting_as_admin() %}
+            <section id="invites" class="account">
+                <h2>Invite codes</h2>
+                {% if let Some(code) = new_code %}
+                    <p class="notice">New code, shown only once: {{ code }}</p>
+                {% endif %}
+                <p class="hint">Unused codes: {{ invite_count }}</p>
+
+                <div class="button-row">
+                    <form action="/admin/invites#invites" method="post">
+                        <button type="submit">Create invite code</button>
+                    </form>
+                    {% if invite_count > 0 %}
+                        <form action="/admin/invites/delete" method="post"
+                              onsubmit="return confirm('Delete all unused invite codes?')">
+                            <button type="submit">Delete all unused codes</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+    {% endif %}
 {% endblock %}
 

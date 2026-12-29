@@ -38,6 +38,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/admin/mode", post(admin::admin_mode))
         .route("/admin/posts/{id}/delete", post(admin::delete_post))
         .route("/admin/replies/{id}/delete", post(admin::delete_reply))
+        .route("/admin/invites", post(admin::create_invite))
+        .route("/admin/invites/delete", post(admin::delete_all_invites))
         .nest_service("/static", ServeDir::new("static"))
         .with_state(db);
 
