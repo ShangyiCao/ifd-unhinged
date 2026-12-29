@@ -19,7 +19,19 @@
    Must stay at the very top of the file.
    ========================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Press+Start+2P&display=swap");
+/* Served from our own server, so no visitor data goes to Google.
+   Both fonts use the SIL Open Font License, see the OFL files next to them. */
+@font-face {
+    font-family: "Press Start 2P";
+    src: url("fonts/PressStart2P-Regular.ttf") format("truetype");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Share Tech Mono";
+    src: url("fonts/ShareTechMono-Regular.ttf") format("truetype");
+    font-display: swap;
+}
 
 
 /* ==========================================================

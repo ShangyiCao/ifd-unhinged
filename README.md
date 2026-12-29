@@ -48,12 +48,8 @@ the code is what actually runs, so please report the difference.
   cookies.
 - Your **theme choice** (dark or peach) is stored in your browser's localStorage.
   It never leaves your browser.
-
-### Known issue
-
-- **Fonts load from Google Fonts.** Each page view asks Google's servers for the
-  fonts, which tells Google your IP address and that you visited this site.
-  *Planned fix:* serve the font files from this site.
+- **Fonts** are served from this site, not from Google Fonts, so loading a page
+  doesn't contact any other server.
 
 ### What this can't protect against
 
