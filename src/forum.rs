@@ -1,9 +1,12 @@
 use askama::Template;
-use axum::extract::State;
-use axum::response::Html;
+use axum::extract::{Form, State};
+use axum::response::{Html, IntoResponse, Redirect, Response};
+use axum_extra::extract::cookie::CookieJar;
+use serde::Deserialize;
 use sqlx::SqlitePool;
 
 use crate::error::AppError;
+use crate::session;
 
 // Forum
 
@@ -60,12 +63,86 @@ pub async fn post() -> Result<Html<String>, AppError> {
 struct NewPostPage {
     nav: &'static str,
     current: &'static str,
+    error: Option<String>,
+    title: String,
+    body: String,
+    show_name: bool,
 }
 
-pub async fn new_post() -> Result<Html<String>, AppError> {
+pub async fn new_post(State(db): State<SqlitePool>, jar: CookieJar) -> Result<Response, AppError> {
+    // Only members can post.
+    if session::current_user(&db, &jar).await?.is_none() {
+        return Ok(Redirect::to("/login").into_response());
+    }
+
     let page = NewPostPage {
         nav: "forum",
         current: "true",
+        error: None,
+        title: String::new(),
+        body: String::new(),
+        show_name: false,
     };
-    Ok(Html(page.render()?))
+    Ok(Html(page.render()?).into_response())
+}
+
+#[derive(Deserialize)]
+pub struct NewPostForm {
+    title: String,
+    body: String,
+    // A checkbox is only sent when it's ticked, so it may be missing.
+    show_name: Option<String>,
+}
+
+pub async fn new_post_submit(
+    State(db): State<SqlitePool>,
+    jar: CookieJar,
+    Form(form): Form<NewPostForm>,
+) -> Result<Response, AppError> {
+    // Check the login again: the form page's check can be skipped.
+    let Some(user) = session::current_user(&db, &jar).await? else {
+        return Ok(Redirect::to("/login").into_response());
+    };
+
+    let show_name = form.show_name.is_some();
+
+    // Shows the form again with a message, keeping what was typed.
+    let fail = |message: &str| -> Result<Response, AppError> {
+        let page = NewPostPage {
+            nav: "forum",
+            current: "true",
+            error: Some(message.to_string()),
+            title: form.title.clone(),
+            body: form.body.clone(),
+            show_name,
+        };
+        Ok(Html(page.render()?).into_response())
+    };
+
+    let title = form.title.trim();
+    let body = form.body.trim();
+    if title.is_empty() || title.chars().count() > 100 {
+        return fail("The title must be 1 to 100 characters.");
+    }
+    if body.is_empty() || body.chars().count() > 10_000 {
+        return fail("The message must be 1 to 10,000 characters.");
+    }
+
+    // Anonymous unless "Show my name" is ticked. For an anonymous post,
+    // author_id stays NULL: nothing links the post to the account.
+    let author_id = if show_name { Some(user.id) } else { None };
+
+    // The time is rounded down to the full hour, so it can't be matched
+    // exactly with when someone was online.
+    sqlx::query(
+        "INSERT INTO posts (title, body, author_id, created_at)
+         VALUES (?, ?, ?, strftime('%Y-%m-%d %H:00', 'now', 'localtime'))",
+    )
+    .bind(title)
+    .bind(body)
+    .bind(author_id)
+    .execute(&db)
+    .await?;
+
+    Ok(Redirect::to("/forum").into_response())
 }

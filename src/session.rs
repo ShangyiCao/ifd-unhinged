@@ -9,6 +9,7 @@ const COOKIE_NAME: &str = "session";
 /// The logged-in user.
 #[derive(sqlx::FromRow)]
 pub struct User {
+    pub id: i64,
     pub username: String,
 }
 
@@ -47,7 +48,7 @@ pub async fn current_user(db: &SqlitePool, jar: &CookieJar) -> Result<Option<Use
     };
 
     let user = sqlx::query_as::<_, User>(
-        "SELECT users.username
+        "SELECT user.id, users.username
          FROM sessions
          JOIN users ON users.id = sessions.user_id
          WHERE sessions.token_hash = ? AND sessions.expires_on >= date('now')",

@@ -22,7 +22,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/", get(pages::index))
         .route("/forum", get(forum::forum))
         .route("/post", get(forum::post))
-        .route("/new_post", get(forum::new_post))
+        .route(
+            "/new_post",
+            get(forum::new_post).post(forum::new_post_submit),
+        )
         .route("/account", get(account::account))
         .route("/login", get(account::login).post(account::login_submit))
         .route("/logout", post(account::logout))
