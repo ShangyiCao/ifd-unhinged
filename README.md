@@ -17,7 +17,7 @@ the code is what actually runs, so please report the difference.
 | Email, real name | **no** | not needed |
 | Which invite code you used | **no**, the code is deleted when used | so nobody can tell who invited whom |
 | Admin flag | yes | so admins can delete posts |
-| Login sessions | a hash of the session token, your user ID, the **date** it expires | to keep you logged in |
+| Login sessions | a hash of the session token, your user ID, the **date** it expires, whether admin mode is on | to keep you logged in |
 | IP address, browser, "last active" time | **no** | they could link you to anonymous posts |
 
 ### Anonymous posts
@@ -36,6 +36,9 @@ the code is what actually runs, so please report the difference.
   hour precision, so sorting by reply time would often be ambiguous.
 - Post numbers count up (1, 2, 3…), so the **order** of posts and replies is
   visible. This narrows down *when* something was posted, but not *who* posted it.
+- When an admin deletes a post or reply, its text is **overwritten** in the
+  database file (SQLite's `secure_delete`), so it can't be recovered from the file.
+  Backups made before the deletion still contain it.
 
 ### Logs
 
@@ -70,9 +73,10 @@ the code is what actually runs, so please report the difference.
 
 ### Admin mode
 
-Admins see the admin tools only after clicking **Switch to admin mode** on the
-account page. Admin mode is off again after logging out. In admin mode you can
-delete posts and replies, and manage invite codes.
+Admins see the admin tools only after clicking **Enter admin mode** on the
+account page (and **Leave admin mode** to switch back). Admin mode belongs to one
+login and is off again after logging out. In admin mode you can delete posts and
+replies, and manage invite codes.
 
 To make someone an admin (on purpose, there is no button for this):
 

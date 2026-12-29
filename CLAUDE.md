@@ -23,8 +23,13 @@ and retro games.
   trackers or third-party requests (fonts are self-hosted for this reason).
 - All post and reply times are stored rounded down to the full hour. Post lists are
   sorted by newest post (the owner decided against sorting by newest reply).
-- Sessions store only a hashed token, the user ID and an expiry **date**: no IP,
-  no browser info, no "last active" time.
+- Sessions store only a hashed token, the user ID, an expiry **date** and whether
+  admin mode is on: no IP, no browser info, no "last active" time.
+- Deleted posts must not be recoverable: the database runs with
+  `secure_delete` ON (set in `main.rs`).
+- Invite codes: shown once when created, then only counted. Nothing records who
+  created or used a code. Membership is checked by the admins handing out codes
+  personally, not by the website.
 - `README.md` explains the privacy design to the group. Keep it in sync with the code.
 - Point out every place where identifying information could leak.
 - Be honest in the wording shown to users: no promises that no website can keep.
@@ -78,8 +83,12 @@ Code layout in `src/`:
 - `pages.rs`: home, rules
 - `forum.rs`: post lists (`post_summaries`, shared with the home page), post page,
   new posts, replies
-- `account.rs`: account page, sign up, log in, log out
-- `session.rs`: sessions and the login cookie (24 h, HttpOnly, SameSite=Lax)
+- `account.rs`: account page (`render_account`, also used after creating an invite
+  code), sign up, log in, log out
+- `admin.rs`: admin mode switch, deleting posts and replies, creating and deleting
+  invite codes. Every handler checks admin rights itself; hiding buttons is not enough.
+- `session.rs`: sessions and the login cookie (24 h, HttpOnly, SameSite=Lax);
+  `current_user`, `current_admin` (admin **in admin mode**), `User::acting_as_admin`
 - `error.rs`: `AppError`. Unexpected failures become a 500 page; the details are
   printed to the terminal, never with user input in them. No `unwrap` in handlers.
 
@@ -100,6 +109,12 @@ Roadmap:
 8. Go online: a VPS with HTTPS. Then add `.secure(true)` to the session cookie,
    and set the server's time zone (times use SQLite's `localtime`).
 
+Admin tools (done): admins switch on admin mode on the account page; then they
+can delete posts and replies (with a confirm dialog) and manage invite codes on
+the account page. Making someone an admin is done with `sqlite3` on purpose.
+`README.md` has a "For admins" section.
+
 Ideas for later: after logging in, return to the page that needed it
 (`/login?next=...`, only accepting paths on this site); a styled 404 page;
-WOFF2 fonts; an admin way to delete posts and create invite codes.
+WOFF2 fonts; friendlier times ("2h ago"); login rate limiting without storing
+IP addresses; invite code expiry; letting all members create invite codes.
