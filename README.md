@@ -42,7 +42,7 @@ the code is what actually runs, so please report the difference.
 ### Cookies and browser storage
 
 - **One cookie**, `session`, set only when you log in. It holds a long random
-  token that proves you're logged in. It lasts 30 days or until you log out.
+  token that proves you're logged in. It lasts 24 hours or until you log out.
   It's `HttpOnly` (scripts on the page can't read it) and `SameSite=Lax`
   (other websites can't use it to post in your name). No tracking or analytics
   cookies.
