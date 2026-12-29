@@ -21,18 +21,25 @@
     </section>
 
     <section>
-        <form action="#" method="post">
-            <label for="reply-body">Write a reply</label>
-            <textarea id="reply-body" name="body" rows="5" required></textarea>
+        {% if logged_in %}
+            <form action="/post/{{ id }}/reply" method="post">
+                {% if let Some(error) = reply_error %}
+                    <p class="error">{{ error }}</p>
+                {% endif %}
+                <label for="reply-body">Write a reply</label>
+                <textarea id="reply-body" name="body" rows="5" maxlength="10000" required></textarea>
 
-            <label class="check">
-                <input type="checkbox" id="reply-show-name" name="show_name">
-                Show my name
-            </label>
-            <p class="hint">Replies are anonymous unless you tick this.</p>
+                <label class="check">
+                    <input type="checkbox" id="reply-show-name" name="show_name">
+                    Show my name
+                </label>
+                <p class="hint">Replies are anonymous unless you tick this.</p>
 
-            <button type="submit">Reply</button>
-        </form>
+                <button type="submit">Reply</button>
+            </form>
+        {% else %}
+            <p class="hint"><a href="/login">Log in</a> to write a reply.</p>
+        {% endif %}
     </section>
 {% endblock %}
 

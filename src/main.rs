@@ -22,6 +22,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/", get(pages::index))
         .route("/forum", get(forum::forum))
         .route("/post/{id}", get(forum::post))
+        .route("/post/{id}/reply", post(forum::reply_submit))
         .route(
             "/new_post",
             get(forum::new_post).post(forum::new_post_submit),

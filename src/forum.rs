@@ -49,8 +49,11 @@ pub async fn forum(State(db): State<SqlitePool>) -> Result<Html<String>, AppErro
 struct PostPage {
     nav: &'static str,
     current: &'static str,
+    id: i64,
     post: Post,
     replies: Vec<Reply>,
+    logged_in: bool,
+    reply_error: Option<String>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -67,8 +70,23 @@ struct Reply {
     author: Option<String>,
     created_at: String,
 }
+pub async fn post(
+    State(db): State<SqlitePool>,
+    jar: CookieJar,
+    Path(id): Path<i64>,
+) -> Result<Response, AppError> {
+    let logged_in = session::current_user(&db, &jar).await?.is_some();
+    render_post(&db, id, logged_in, None).await
+}
 
-pub async fn post(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Response, AppError> {
+/// Loads a post with its replies and builds its page.
+/// Used both for viewing a post and for showing an error under the reply form.
+async fn render_post(
+    db: &SqlitePool,
+    id: i64,
+    logged_in: bool,
+    reply_error: Option<String>,
+) -> Result<Response, AppError> {
     let post = sqlx::query_as::<_, Post>(
         "SELECT posts.title, posts.body, users.username AS author, posts.created_at
          FROM posts
@@ -76,11 +94,11 @@ pub async fn post(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<R
          WHERE posts.id = ?",
     )
     .bind(id)
-    .fetch_optional(&db)
+    .fetch_optional(db)
     .await?;
 
     let Some(post) = post else {
-        return Ok((StatusCode::NOT_FOUND, "This post doesn't exist (anymore).").into_response());
+        return Ok(post_not_found());
     };
 
     let replies = sqlx::query_as::<_, Reply>(
@@ -91,16 +109,73 @@ pub async fn post(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<R
          ORDER BY replies.id",
     )
     .bind(id)
-    .fetch_all(&db)
+    .fetch_all(db)
     .await?;
 
     let page = PostPage {
         nav: "forum",
         current: "true",
+        id,
         post,
         replies,
+        logged_in,
+        reply_error,
     };
     Ok(Html(page.render()?).into_response())
+}
+
+fn post_not_found() -> Response {
+    (StatusCode::NOT_FOUND, "This post doesn't exist (anymore).").into_response()
+}
+
+#[derive(Deserialize)]
+pub struct ReplyForm {
+    body: String,
+    show_name: Option<String>,
+}
+
+pub async fn reply_submit(
+    State(db): State<SqlitePool>,
+    jar: CookieJar,
+    Path(id): Path<i64>,
+    Form(form): Form<ReplyForm>,
+) -> Result<Response, AppError> {
+    let Some(user) = session::current_user(&db, &jar).await? else {
+        return Ok(Redirect::to("/login").into_response());
+    };
+
+    let body = form.body.trim();
+    if body.is_empty() || body.chars().count() > 10_000 {
+        let message = "The reply must be 1 to 10,000 characters.".to_string();
+        return render_post(&db, id, true, Some(message)).await;
+    }
+
+    // Same rules as for posts: anonymous unless ticked, time rounded to the hour.
+    let author_id = if form.show_name.is_some() {
+        Some(user.id)
+    } else {
+        None
+    };
+
+    let saved = sqlx::query(
+        "INSERT INTO replies (post_id, body, author_id, created_at)
+         VALUES (?, ?, ?, strftime('%Y-%m-%d %H:00', 'now', 'localtime'))",
+    )
+    .bind(id)
+    .bind(body)
+    .bind(author_id)
+    .execute(&db)
+    .await;
+    match saved {
+        Ok(_) => {}
+        // The post was deleted, or never existed.
+        Err(sqlx::Error::Database(error)) if error.is_foreign_key_violation() => {
+            return Ok(post_not_found());
+        }
+        Err(error) => return Err(error.into()),
+    }
+
+    Ok(Redirect::to(&format!("/post/{id}")).into_response())
 }
 
 #[derive(Template)]
