@@ -7,6 +7,12 @@
         <h2>{{ post.title }}</h2>
         <p class="meta">by {% if let Some(name) = post.author %}{{ name }}{% else %}Anonymous{% endif %} · <time datetime="{{ post.created_at }}">{{ post.created_at }}</time></p>
         <div class="reading keep-lines">{{ post.body }}</div>
+        {% if is_admin %}
+            <form action="/admin/posts/{{ id }}/delete" method="post"
+                onsubmit="return confirm('Delete this post and all its replies?')">
+                <button type="submit" class="link-button">Delete post</button>
+            </form>
+        {% endif %}
     </article>
 
     <section class="replies">
@@ -16,6 +22,12 @@
             <article class="reply">
                 <p class="meta">by {% if let Some(name) = reply.author %}{{ name }}{% else %}Anonymous{% endif %} · <time datetime="{{ reply.created_at }}">{{ reply.created_at }}</time></p>
                 <div class="reading keep-lines">{{ reply.body }}</div>
+                {% if is_admin %}
+                    <form action="/admin/replies/{{ reply.id }}/delete" method="post"
+                        onsubmit="return confirm('Delete this reply?')">
+                        <button type="submit" class="link-button">Delete reply</button>
+                    </form>
+                {% endif %}
             </article>
         {% endfor %}
     </section>

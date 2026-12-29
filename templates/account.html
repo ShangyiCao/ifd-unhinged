@@ -5,11 +5,27 @@
 {% block content %}
     <section class="account">
         {% if let Some(user) = user %}
-            <h2>Hi, {{ user.username }}!</h2>
-            <p>You're logged in.</p>
+        <h2>Hi, {{ user.username }}!</h2>
+        <p>You're logged in.</p>
+        {% if user.is_admin && user.admin_mode %}
+            <p>Admin mode is <strong>on</strong>: you can delete posts and replies.</p>
+        {% endif %}
+        <div class="button-row">
+            {% if user.is_admin %}
+                <form action="/admin/mode" method="post">
+                    {% if user.admin_mode %}
+                        <input type="hidden" name="on" value="false">
+                        <button type="submit">Switch back to normal</button>
+                    {% else %}
+                        <input type="hidden" name="on" value="true">
+                        <button type="submit">Switch to admin mode</button>
+                    {% endif %}
+                </form>
+            {% endif %}
             <form action="/logout" method="post">
                 <button type="submit">Log out</button>
             </form>
+        </div>
         {% else %}
             <h2>Welcome!</h2>
             <p>Already have an account?</p>

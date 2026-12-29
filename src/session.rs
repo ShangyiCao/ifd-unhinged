@@ -11,6 +11,15 @@ const COOKIE_NAME: &str = "session";
 pub struct User {
     pub id: i64,
     pub username: String,
+    pub is_admin: bool,
+    pub admin_mode: bool,
+}
+
+impl User {
+    /// True only for admins who have switched on admin mode.
+    pub fn acting_as_admin(&self) -> bool {
+        self.is_admin && self.admin_mode
+    }
 }
 
 /// Starts a session for a user and returns the cookie to send to the browser.
@@ -48,7 +57,7 @@ pub async fn current_user(db: &SqlitePool, jar: &CookieJar) -> Result<Option<Use
     };
 
     let user = sqlx::query_as::<_, User>(
-        "SELECT users.id, users.username
+        "SELECT users.id, users.username, users.is_admin, sessions.admin_mode
          FROM sessions
          JOIN users ON users.id = sessions.user_id
          WHERE sessions.token_hash = ? AND sessions.expires_on >= date('now')",
@@ -57,6 +66,24 @@ pub async fn current_user(db: &SqlitePool, jar: &CookieJar) -> Result<Option<Use
     .fetch_optional(db)
     .await?;
     Ok(user)
+}
+
+/// The logged-in user, but only if they are an admin in admin mode.
+pub async fn current_admin(db: &SqlitePool, jar: &CookieJar) -> Result<Option<User>, AppError> {
+    let user = current_user(db, jar).await?;
+    Ok(user.filter(|user| user.acting_as_admin()))
+}
+
+/// Switches admin mode on or off for the current session.
+pub async fn set_admin_mode(db: &SqlitePool, jar: &CookieJar, on: bool) -> Result<(), AppError> {
+    if let Some(cookie) = jar.get(COOKIE_NAME) {
+        sqlx::query("UPDATE sessions SET admin_mode = ? WHERE token_hash = ?")
+            .bind(on)
+            .bind(hash(cookie.value()))
+            .execute(db)
+            .await?;
+    }
+    Ok(())
 }
 
 /// Stores only a hash of the token, so the database alone can't be used to log in.

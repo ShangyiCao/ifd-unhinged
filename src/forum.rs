@@ -68,6 +68,7 @@ struct PostPage {
     post: Post,
     replies: Vec<Reply>,
     logged_in: bool,
+    is_admin: bool,
     reply_error: Option<String>,
 }
 
@@ -81,6 +82,7 @@ struct Post {
 
 #[derive(sqlx::FromRow)]
 struct Reply {
+    id: i64,
     body: String,
     author: Option<String>,
     created_at: String,
@@ -90,8 +92,10 @@ pub async fn post(
     jar: CookieJar,
     Path(id): Path<i64>,
 ) -> Result<Response, AppError> {
-    let logged_in = session::current_user(&db, &jar).await?.is_some();
-    render_post(&db, id, logged_in, None).await
+    let user = session::current_user(&db, &jar).await?;
+    let logged_in = user.is_some();
+    let is_admin = user.is_some_and(|user| user.acting_as_admin());
+    render_post(&db, id, logged_in, is_admin, None).await
 }
 
 /// Loads a post with its replies and builds its page.
@@ -100,6 +104,7 @@ async fn render_post(
     db: &SqlitePool,
     id: i64,
     logged_in: bool,
+    is_admin: bool,
     reply_error: Option<String>,
 ) -> Result<Response, AppError> {
     let post = sqlx::query_as::<_, Post>(
@@ -117,7 +122,7 @@ async fn render_post(
     };
 
     let replies = sqlx::query_as::<_, Reply>(
-        "SELECT replies.body, users.username AS author, replies.created_at
+        "SELECT replies.id, replies.body, users.username AS author, replies.created_at
          FROM replies
          LEFT JOIN users ON users.id = replies.author_id
          WHERE replies.post_id = ?
@@ -134,6 +139,7 @@ async fn render_post(
         post,
         replies,
         logged_in,
+        is_admin,
         reply_error,
     };
     Ok(Html(page.render()?).into_response())
@@ -162,7 +168,7 @@ pub async fn reply_submit(
     let body = form.body.trim();
     if body.is_empty() || body.chars().count() > 10_000 {
         let message = "The reply must be 1 to 10,000 characters.".to_string();
-        return render_post(&db, id, true, Some(message)).await;
+        return render_post(&db, id, true, user.acting_as_admin(), Some(message)).await;
     }
 
     // Same rules as for posts: anonymous unless ticked, time rounded to the hour.

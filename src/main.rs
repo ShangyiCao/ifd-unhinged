@@ -1,4 +1,5 @@
 mod account;
+mod admin;
 mod error;
 mod forum;
 mod pages;
@@ -14,7 +15,9 @@ use tower_http::services::ServeDir;
 async fn main() -> Result<(), Box<dyn Error>> {
     let options = SqliteConnectOptions::new()
         .filename("ifd.db")
-        .create_if_missing(true);
+        .create_if_missing(true)
+        // Overwrite deleted posts in the file, so they can't be recovered from it.
+        .pragma("secure_delete", "ON");
     let db = SqlitePool::connect_with(options).await?;
     sqlx::migrate!().run(&db).await?;
 
@@ -32,6 +35,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/logout", post(account::logout))
         .route("/signup", get(account::signup).post(account::signup_submit))
         .route("/rules", get(pages::rules))
+        .route("/admin/mode", post(admin::admin_mode))
+        .route("/admin/posts/{id}/delete", post(admin::delete_post))
+        .route("/admin/replies/{id}/delete", post(admin::delete_reply))
         .nest_service("/static", ServeDir::new("static"))
         .with_state(db);
 
