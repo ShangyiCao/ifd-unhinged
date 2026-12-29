@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use askama::Template;
 use axum::response::Html;
 
@@ -10,12 +11,12 @@ struct IndexPage {
     current: &'static str,
 }
 
-pub async fn index() -> Html<String> {
+pub async fn index() -> Result<Html<String>, AppError> {
     let page = IndexPage {
         nav: "home",
         current: "page",
     };
-    Html(page.render().unwrap())
+    Ok(Html(page.render()?))
 }
 
 // Rules
@@ -27,10 +28,10 @@ struct RulesPage {
     current: &'static str,
 }
 
-pub async fn rules() -> Html<String> {
+pub async fn rules() -> Result<Html<String>, AppError> {
     let page = RulesPage {
         nav: "rules",
         current: "page",
     };
-    Html(page.render().unwrap())
+    Ok(Html(page.render()?))
 }

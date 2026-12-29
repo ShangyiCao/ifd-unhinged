@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use askama::Template;
 use axum::extract::State;
 use axum::response::Html;
@@ -20,7 +21,7 @@ struct PostSummary {
     created_at: String,
 }
 
-pub async fn forum(State(db): State<SqlitePool>) -> Html<String> {
+pub async fn forum(State(db): State<SqlitePool>) -> Result<Html<String>, AppError> {
     let posts = sqlx::query_as::<_, PostSummary>(
         "SELECT posts.title, users.username AS author, posts.created_at
          FROM posts
@@ -28,15 +29,14 @@ pub async fn forum(State(db): State<SqlitePool>) -> Html<String> {
          ORDER BY posts.id DESC",
     )
     .fetch_all(&db)
-    .await
-    .unwrap();
+    .await?;
 
     let page = ForumPage {
         nav: "forum",
         current: "page",
         posts,
     };
-    Html(page.render().unwrap())
+    Ok(Html(page.render()?))
 }
 
 #[derive(Template)]
@@ -46,12 +46,12 @@ struct PostPage {
     current: &'static str,
 }
 
-pub async fn post() -> Html<String> {
+pub async fn post() -> Result<Html<String>, AppError> {
     let page = PostPage {
         nav: "forum",
         current: "true",
     };
-    Html(page.render().unwrap())
+    Ok(Html(page.render()?))
 }
 
 #[derive(Template)]
@@ -61,10 +61,10 @@ struct NewPostPage {
     current: &'static str,
 }
 
-pub async fn new_post() -> Html<String> {
+pub async fn new_post() -> Result<Html<String>, AppError> {
     let page = NewPostPage {
         nav: "forum",
         current: "true",
     };
-    Html(page.render().unwrap())
+    Ok(Html(page.render()?))
 }

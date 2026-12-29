@@ -1,18 +1,20 @@
 mod account;
+mod error;
 mod forum;
 mod pages;
 
 use axum::{Router, routing::get};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePool};
+use std::error::Error;
 use tower_http::services::ServeDir;
 
 #[tokio::main]
-async fn main() {
+async fn main() -> Result<(), Box<dyn Error>> {
     let options = SqliteConnectOptions::new()
         .filename("ifd.db")
         .create_if_missing(true);
-    let db = SqlitePool::connect_with(options).await.unwrap();
-    sqlx::migrate!().run(&db).await.unwrap();
+    let db = SqlitePool::connect_with(options).await?;
+    sqlx::migrate!().run(&db).await?;
 
     let app = Router::new()
         .route("/", get(pages::index))
@@ -26,9 +28,8 @@ async fn main() {
         .nest_service("/static", ServeDir::new("static"))
         .with_state(db);
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
-        .await
-        .unwrap();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
     println!("Listening on http://localhost:3000");
-    axum::serve(listener, app).await.unwrap();
+    axum::serve(listener, app).await?;
+    Ok(())
 }

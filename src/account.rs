@@ -1,7 +1,8 @@
+use crate::error::AppError;
 use argon2::{Argon2, password_hash::PasswordHasher};
 use askama::Template;
 use axum::extract::{Form, State};
-use axum::response::{Html, Redirect};
+use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 use sqlx::SqlitePool;
 
@@ -14,12 +15,12 @@ struct AccountPage {
     current: &'static str,
 }
 
-pub async fn account() -> Html<String> {
+pub async fn account() -> Result<Html<String>, AppError> {
     let page = AccountPage {
         nav: "account",
         current: "page",
     };
-    Html(page.render().unwrap())
+    Ok(Html(page.render()?))
 }
 
 #[derive(Template)]
@@ -29,12 +30,12 @@ struct LoginPage {
     current: &'static str,
 }
 
-pub async fn login() -> Html<String> {
+pub async fn login() -> Result<Html<String>, AppError> {
     let page = LoginPage {
         nav: "account",
         current: "true",
     };
-    Html(page.render().unwrap())
+    Ok(Html(page.render()?))
 }
 
 #[derive(Template)]
@@ -46,14 +47,14 @@ struct SignupPage {
     username: String,
 }
 
-pub async fn signup() -> Html<String> {
+pub async fn signup() -> Result<Html<String>, AppError> {
     let page = SignupPage {
         nav: "account",
         current: "true",
         error: None,
         username: String::new(),
     };
-    Html(page.render().unwrap())
+    Ok(Html(page.render()?))
 }
 
 #[derive(Deserialize)]
@@ -66,51 +67,49 @@ pub struct SignupForm {
 pub async fn signup_submit(
     State(db): State<SqlitePool>,
     Form(form): Form<SignupForm>,
-) -> Result<Redirect, Html<String>> {
+) -> Result<Response, AppError> {
     // Shows the sign-up page again with an error, keeping the username filled in.
-    let fail = |message: &str| {
+    let fail = |message: &str| -> Result<Response, AppError> {
         let page = SignupPage {
             nav: "account",
             current: "true",
             error: Some(message.to_string()),
             username: form.username.clone(),
         };
-        Html(page.render().unwrap())
+        Ok(Html(page.render()?).into_response())
     };
 
     // Check the form again: the browser's checks can be skipped.
     let username = form.username.trim();
     let length = username.chars().count();
     if length < 3 || length > 20 {
-        return Err(fail("Username must be 3 to 20 characters."));
+        return fail("Username must be 3 to 20 characters.");
     }
     if !username
         .chars()
         .all(|c| c.is_ascii_alphanumeric() || c == '_')
     {
-        return Err(fail("Username may only use letters, numbers and _."));
+        return fail("Username may only use letters, numbers and _.");
     }
     let password_length = form.password.chars().count();
     if password_length < 8 || password_length > 200 {
-        return Err(fail("Password must be 8 to 200 characters."));
+        return fail("Password must be 8 to 200 characters.");
     }
 
     // Use up the invite code and create the user in one transaction:
     // either both happen, or neither does.
-    let mut tx = db.begin().await.unwrap();
+    let mut tx = db.begin().await?;
 
     let used = sqlx::query("DELETE FROM invite_codes WHERE code = ?")
         .bind(form.invite_code.trim())
         .execute(&mut *tx)
-        .await
-        .unwrap();
+        .await?;
     if used.rows_affected() == 0 {
-        return Err(fail("That invite code doesn't work."));
+        return fail("That invite code doesn't work.");
     }
 
     let password_hash = Argon2::default()
-        .hash_password(form.password.as_bytes())
-        .unwrap()
+        .hash_password(form.password.as_bytes())?
         .to_string();
 
     let created = sqlx::query("INSERT INTO users (username, password_hash) VALUES (?, ?)")
@@ -118,10 +117,14 @@ pub async fn signup_submit(
         .bind(password_hash)
         .execute(&mut *tx)
         .await;
-    if created.is_err() {
-        return Err(fail("That username is taken."));
+    match created {
+        Ok(_) => {}
+        Err(sqlx::Error::Database(error)) if error.is_unique_violation() => {
+            return fail("That username is taken.");
+        }
+        Err(error) => return Err(error.into()),
     }
 
-    tx.commit().await.unwrap();
-    Ok(Redirect::to("/login"))
+    tx.commit().await?;
+    Ok(Redirect::to("/login").into_response())
 }
