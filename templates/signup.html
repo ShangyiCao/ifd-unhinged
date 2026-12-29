@@ -6,10 +6,12 @@
     <main class="single">
         <section>
             <h2>Sign up</h2>
-            <form action="#" method="post">
+            {% if let Some(error) = error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+            <form action="/signup" method="post">
                 <label for="signup-username">Username</label>
-                <input type="text" id="signup-username" name="username" autocomplete="username"
-                    minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required>
+                <input type="text" id="signup-username" name="username" autocomplete="username" value="{{ username }}" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required>
                 <p class="hint">3–20 characters: letters, numbers and _</p>
 
                 <label for="signup-password">Password</label>
