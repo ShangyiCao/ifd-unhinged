@@ -2,6 +2,7 @@ mod account;
 mod error;
 mod forum;
 mod pages;
+mod session;
 
 use axum::{Router, routing::get};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePool};
@@ -22,7 +23,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/post", get(forum::post))
         .route("/new_post", get(forum::new_post))
         .route("/account", get(account::account))
-        .route("/login", get(account::login))
+        .route("/login", get(account::login).post(account::login_submit))
         .route("/signup", get(account::signup).post(account::signup_submit))
         .route("/rules", get(pages::rules))
         .nest_service("/static", ServeDir::new("static"))

@@ -17,12 +17,17 @@ use crate::session::{self, User};
 struct AccountPage {
     nav: &'static str,
     current: &'static str,
+    user: Option<User>,
 }
 
-pub async fn account() -> Result<Html<String>, AppError> {
+pub async fn account(
+    State(db): State<SqlitePool>,
+    jar: CookieJar,
+) -> Result<Html<String>, AppError> {
     let page = AccountPage {
         nav: "account",
         current: "page",
+        user: session::current_user(&db, &jar).await?,
     };
     Ok(Html(page.render()?))
 }

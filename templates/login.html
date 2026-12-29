@@ -9,9 +9,12 @@
             {% if signed_up %}
                 <p class="notice">Account created! You can log in now.</p>
             {% endif %}
-            <form action="#" method="post">
+            {% if let Some(error) = error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+            <form action="/login" method="post">
                 <label for="login-username">Username</label>
-                <input type="text" id="login-username" name="username" autocomplete="username" required>
+                <input type="text" id="login-username" name="username" autocomplete="username" value="{{ username }}" required>
 
                 <label for="login-password">Password</label>
                 <input type="password" id="login-password" name="password" autocomplete="current-password" required>
