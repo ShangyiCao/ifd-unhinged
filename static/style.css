@@ -417,6 +417,7 @@ textarea:focus {
     text-align: center;
 }
 
-.account .button {
+.account button {
     margin: 8px 0 24px;
+    align-self: center;
 }

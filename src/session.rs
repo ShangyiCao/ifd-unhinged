@@ -67,3 +67,14 @@ fn hash(token: &str) -> String {
 fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
+
+/// Ends the session: deletes it from the database and tells the browser to forget the cookie.
+pub async fn end(db: &SqlitePool, jar: CookieJar) -> Result<CookieJar, AppError> {
+    if let Some(cookie) = jar.get(COOKIE_NAME) {
+        sqlx::query("DELETE FROM sessions WHERE token_hash = ?")
+            .bind(hash(cookie.value()))
+            .execute(db)
+            .await?;
+    }
+    Ok(jar.remove(Cookie::build(COOKIE_NAME).path("/")))
+}

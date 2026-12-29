@@ -4,7 +4,8 @@ mod forum;
 mod pages;
 mod session;
 
-use axum::{Router, routing::get};
+use axum::Router;
+use axum::routing::{get, post};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePool};
 use std::error::Error;
 use tower_http::services::ServeDir;
@@ -24,6 +25,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/new_post", get(forum::new_post))
         .route("/account", get(account::account))
         .route("/login", get(account::login).post(account::login_submit))
+        .route("/logout", post(account::logout))
         .route("/signup", get(account::signup).post(account::signup_submit))
         .route("/rules", get(pages::rules))
         .nest_service("/static", ServeDir::new("static"))

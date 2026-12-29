@@ -203,3 +203,13 @@ pub async fn signup_submit(
     tx.commit().await?;
     Ok(Redirect::to("/login?signed_up=true").into_response())
 }
+
+// Log out
+
+pub async fn logout(
+    State(db): State<SqlitePool>,
+    jar: CookieJar,
+) -> Result<(CookieJar, Redirect), AppError> {
+    let jar = session::end(&db, jar).await?;
+    Ok((jar, Redirect::to("/account")))
+}
