@@ -404,3 +404,10 @@ textarea:focus {
 .account .button {
     margin: 8px 0 24px;
 }
+
+.error {
+    font-family: var(--reading-font);
+    font-size: var(--reading-size);
+    color: var(--title);
+    margin: 0;
+}
