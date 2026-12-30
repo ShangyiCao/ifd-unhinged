@@ -8,6 +8,10 @@ CREATE TABLE users (
     is_admin      INTEGER NOT NULL DEFAULT 0
 );
 
+-- Usernames must be unique ignoring upper and lower case, so nobody can
+-- sign up as "anna" when "Anna" exists and pretend to be her on named posts.
+CREATE UNIQUE INDEX users_username_nocase ON users (username COLLATE NOCASE);
+
 -- Unused invite codes. A code is deleted when someone signs up with it.
 CREATE TABLE invite_codes (
     code TEXT PRIMARY KEY

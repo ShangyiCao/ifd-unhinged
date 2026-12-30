@@ -124,11 +124,12 @@ pub async fn login_submit(
 ) -> Result<Response, AppError> {
     let username = form.username.trim();
 
-    let row =
-        sqlx::query_as::<_, LoginRow>("SELECT id, password_hash FROM users WHERE username = ?")
-            .bind(username)
-            .fetch_optional(&db)
-            .await?;
+    let row = sqlx::query_as::<_, LoginRow>(
+        "SELECT id, password_hash FROM users WHERE username = ? COLLATE NOCASE",
+    )
+    .bind(username)
+    .fetch_optional(&db)
+    .await?;
 
     // Check the password against the stored hash.
     let user_id = match row {
@@ -200,11 +201,8 @@ pub async fn signup_submit(
     if length < 3 || length > 20 {
         return fail("Username must be 3 to 20 characters.");
     }
-    if !username
-        .chars()
-        .all(|c| c.is_ascii_alphanumeric() || c == '_')
-    {
-        return fail("Username may only use letters, numbers and _.");
+    if !valid_username(username) {
+        return fail("Username may only use letters, numbers, _ and single spaces between words.");
     }
     if !valid_password(&form.password) {
         return fail("Password must be 8 to 200 characters.");
@@ -251,7 +249,16 @@ pub async fn logout(
     Ok((jar, Redirect::to("/account")))
 }
 
-// Passwords
+// Usernames and passwords
+
+/// Letters, numbers and _, with single spaces between words: "Anna Meier" is fine,
+/// "Anna  Meier" (two spaces) isn't, because on a page it looks the same.
+/// Spaces at the start and end are already trimmed away.
+fn valid_username(username: &str) -> bool {
+    username
+        .split(' ')
+        .all(|word| !word.is_empty() && word.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+}
 
 /// The rule for new passwords, for sign-up and for changing the password.
 fn valid_password(password: &str) -> bool {

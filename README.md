@@ -17,6 +17,10 @@ saying what it's for.
 - The `users` table stores the username, an **Argon2 hash** of the password
   (never the password itself) and an admin flag. No email, real name or sign-up
   date.
+- Usernames are unique **ignoring upper and lower case** (a `COLLATE NOCASE`
+  index), and may only have single spaces between words. Both rules stop someone
+  from signing up as a lookalike of another member ("anna" next to "Anna", or
+  "Anna  Meier" with two spaces, which looks the same on a page).
 - Signing up needs an invite code. In `account.rs` (`signup_submit`), the code is
   **deleted** in the same transaction that creates the account, so nothing records
   who used which code.
