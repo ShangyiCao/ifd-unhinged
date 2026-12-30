@@ -7,28 +7,38 @@ This file explains **how** the code keeps them, and where to look to check it
 yourself. If the code and this file ever disagree, the code is what actually runs,
 so please report the difference.
 
+All tables are created by the SQL files in `migrations/`; each table has a comment
+saying what it's for.
+
 ## How privacy works, feature by feature
 
 ### Account
 
 - The `users` table stores the username, an **Argon2 hash** of the password
   (never the password itself) and an admin flag. No email, real name or sign-up
-  date. See `migrations/0001_create_tables.sql`.
+  date.
 - Signing up needs an invite code. In `account.rs` (`signup_submit`), the code is
   **deleted** in the same transaction that creates the account, so nothing records
   who used which code.
 - Logging in creates a **session**: a random 32-byte token. The browser gets the
   token in a cookie; the `sessions` table stores only its **SHA-256 hash**, the user
   ID, the **date** it expires and whether admin mode is on. No IP address, browser
-  or "last active" time. See `session.rs` and `migrations/0002_create_sessions.sql`.
+  or "last active" time. See `session.rs`.
 - The cookie, `session`, is the only one the site sets. It lasts 24 hours, is
   `HttpOnly` (scripts on the page can't read it) and `SameSite=Lax` (other websites
   can't use it to post in your name).
 - Logging out deletes the session row. Expired sessions are deleted the next time
   anyone logs in.
-- Accounts can't be deleted on the site yet. An admin can do it with `sqlite3`;
-  posts where the person showed their name then become anonymous
-  (`ON DELETE SET NULL`), and their sessions are deleted (`ON DELETE CASCADE`).
+- **Changing the password** (account page) needs the current password. It also
+  deletes all your other sessions (`session::end_other_sessions`), so anyone else
+  who knew the old password is logged out.
+- **Deleting the account** (account page) needs the password too. It's a single
+  `DELETE FROM users`; the database does the rest: your sessions are deleted
+  (`ON DELETE CASCADE`), and posts and replies where you showed your name stay but
+  become anonymous (`ON DELETE SET NULL`). They aren't deleted, because that would
+  also delete other people's replies. Thanks to `secure_delete`, your username and
+  password hash are overwritten in the database file (backups made before still
+  contain them).
 
 ### Forum
 
@@ -52,8 +62,7 @@ so please report the difference.
 ### Snack Wish List
 
 - The `snacks` table has only an ID and a name: **no author column**, so nothing
-  records who added a snack or marked it as bought. See
-  `migrations/0004_create_snacks.sql` and `snacks.rs`.
+  records who added a snack or marked it as bought. See `snacks.rs`.
 - At most **10** snacks. The limit is checked and the snack added in **one** SQL
   statement (`INSERT … SELECT … WHERE count < 10`), so two people can't both add
   the 10th snack at the same time.
@@ -66,8 +75,7 @@ so please report the difference.
 
 - The `home_office` table stores a name, a number of days and the month, like
   `2026-12`. Names are typed in by hand and **not linked to accounts**, and there is
-  no author column. See `migrations/0005_create_home_office.sql` and
-  `home_office.rs`.
+  no author column. See `home_office.rs`.
 - Monthly reset: when the home page loads, entries from earlier months are
   **deleted**, not archived (`leaderboard` in `home_office.rs`).
 - Any member can add a name and use +1 and -1 on any entry. At zero days the entry
