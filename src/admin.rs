@@ -94,7 +94,7 @@ pub async fn create_invite(
 
     // Show the account page directly instead of redirecting,
     // so the code never appears in a URL or the browser history.
-    let page = account::render_account(&db, Some(admin), Some(code)).await?;
+    let page = account::render_account(&db, Some(admin), Some(code), None).await?;
     Ok(page.into_response())
 }
 

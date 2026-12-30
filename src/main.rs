@@ -36,6 +36,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/account", get(account::account))
         .route("/login", get(account::login).post(account::login_submit))
         .route("/logout", post(account::logout))
+        .route("/account/password", post(account::change_password))
+        .route("/account/delete", post(account::delete_account))
         .route("/signup", get(account::signup).post(account::signup_submit))
         .route("/rules", get(rules::rules))
         .route("/admin/mode", post(admin::admin_mode))

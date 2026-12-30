@@ -111,6 +111,12 @@ h2 {
     font-size: 18px;
 }
 
+h3 {
+    color: var(--title);
+    margin: 32px 0 0;
+    font-size: 14px;
+}
+
 /* Longer text in the easy-to-read font,
    e.g. posts, replies and the rules */
 .reading {

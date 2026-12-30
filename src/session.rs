@@ -96,6 +96,24 @@ fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
+/// Logs the user out everywhere else, e.g. after a password change.
+/// The session of this browser stays.
+pub async fn end_other_sessions(
+    db: &SqlitePool,
+    jar: &CookieJar,
+    user_id: i64,
+) -> Result<(), AppError> {
+    let Some(cookie) = jar.get(COOKIE_NAME) else {
+        return Ok(());
+    };
+    sqlx::query("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?")
+        .bind(user_id)
+        .bind(hash(cookie.value()))
+        .execute(db)
+        .await?;
+    Ok(())
+}
+
 /// Ends the session: deletes it from the database and tells the browser to forget the cookie.
 pub async fn end(db: &SqlitePool, jar: CookieJar) -> Result<CookieJar, AppError> {
     if let Some(cookie) = jar.get(COOKIE_NAME) {

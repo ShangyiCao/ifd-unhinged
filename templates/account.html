@@ -24,6 +24,9 @@
                 </form>
             </div>
         {% else %}
+            {% if let Some(notice) = settings_notice %}
+                <p class="notice">{{ notice }}</p>
+            {% endif %}
             <h2>Welcome!</h2>
             <p>Already have an account?</p>
             <a class="button" href="/login">Log in</a>
@@ -32,6 +35,42 @@
             <a class="button" href="/signup">Sign up</a>
         {% endif %}
     </section>
+
+    {% if user.is_some() %}
+        <section id="settings" class="account">
+            <h2>Settings</h2>
+            {% if let Some(notice) = settings_notice %}
+                <p class="notice">{{ notice }}</p>
+            {% endif %}
+            {% if let Some(error) = settings_error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            <h3>Change password</h3>
+            <form action="/account/password" method="post">
+                <label for="current-password">Current password</label>
+                <input type="password" id="current-password" name="current_password"
+                       autocomplete="current-password" required>
+                <label for="new-password">New password</label>
+                <input type="password" id="new-password" name="new_password"
+                       autocomplete="new-password" minlength="8" maxlength="200" required>
+                <label for="new-password-again">New password again</label>
+                <input type="password" id="new-password-again" name="new_password_again"
+                       autocomplete="new-password" minlength="8" maxlength="200" required>
+                <button type="submit">Change password</button>
+            </form>
+
+            <h3>Delete account</h3>
+            <p class="hint">Your posts and replies stay, but no longer show your name.</p>
+            <form action="/account/delete" method="post"
+                  onsubmit="return confirm('Delete your account? This cannot be undone.')">
+                <label for="delete-password">Password</label>
+                <input type="password" id="delete-password" name="password"
+                       autocomplete="current-password" required>
+                <button type="submit">Delete account</button>
+            </form>
+        </section>
+    {% endif %}
 
     {% if let Some(user) = user %}
         {% if user.acting_as_admin() %}
