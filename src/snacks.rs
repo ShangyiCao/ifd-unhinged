@@ -24,6 +24,16 @@ pub async fn all_snacks(db: &SqlitePool) -> Result<Vec<Snack>, AppError> {
     Ok(snacks)
 }
 
+/// Turns an error code from the URL into a message for the home page.
+/// Unknown codes show nothing, so nobody can put their own text on the page.
+pub fn error_message(code: Option<&str>) -> Option<&'static str> {
+    match code {
+        Some("invalid") => Some("A snack name must be 1 to 40 characters."),
+        Some("duplicate") => Some("That snack is already on the list."),
+        _ => None,
+    }
+}
+
 #[derive(Deserialize)]
 pub struct SnackForm {
     name: String,

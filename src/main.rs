@@ -2,8 +2,9 @@ mod account;
 mod admin;
 mod error;
 mod forum;
+mod home;
 mod home_office;
-mod pages;
+mod rules;
 mod session;
 mod snacks;
 
@@ -24,7 +25,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     sqlx::migrate!().run(&db).await?;
 
     let app = Router::new()
-        .route("/", get(pages::index))
+        .route("/", get(home::index))
         .route("/forum", get(forum::forum))
         .route("/post/{id}", get(forum::post))
         .route("/post/{id}/reply", post(forum::reply_submit))
@@ -36,7 +37,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/login", get(account::login).post(account::login_submit))
         .route("/logout", post(account::logout))
         .route("/signup", get(account::signup).post(account::signup_submit))
-        .route("/rules", get(pages::rules))
+        .route("/rules", get(rules::rules))
         .route("/admin/mode", post(admin::admin_mode))
         .route("/admin/posts/{id}/delete", post(admin::delete_post))
         .route("/admin/replies/{id}/delete", post(admin::delete_reply))

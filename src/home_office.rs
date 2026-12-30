@@ -36,6 +36,16 @@ pub async fn leaderboard(db: &SqlitePool) -> Result<Vec<Entry>, AppError> {
     Ok(entries)
 }
 
+/// Turns an error code from the URL into a message for the home page.
+/// Unknown codes show nothing, so nobody can put their own text on the page.
+pub fn error_message(code: Option<&str>) -> Option<&'static str> {
+    match code {
+        Some("invalid") => Some("A name must be 1 to 20 characters."),
+        Some("duplicate") => Some("That name is already on the board."),
+        _ => None,
+    }
+}
+
 #[derive(Deserialize)]
 pub struct NameForm {
     name: String,
