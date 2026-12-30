@@ -18,6 +18,7 @@ the code is what actually runs, so please report the difference.
 | Which invite code you used | **no**, the code is deleted when used | so nobody can tell who invited whom |
 | Admin flag | yes | so admins can delete posts |
 | Login sessions | a hash of the session token, your user ID, the **date** it expires, whether admin mode is on | to keep you logged in |
+| Who added or bought a snack | **no**, the list stores only snack names | not needed |
 | IP address, browser, "last active" time | **no** | they could link you to anonymous posts |
 
 ### Anonymous posts
@@ -39,6 +40,15 @@ the code is what actually runs, so please report the difference.
 - When an admin deletes a post or reply, its text is **overwritten** in the
   database file (SQLite's `secure_delete`), so it can't be recovered from the file.
   Backups made before the deletion still contain it.
+
+### Snack wish list
+
+- Any member can add a snack, up to **10** on the list. "Mate" and "mate" count
+  as the same snack.
+- Any member can mark a snack as **bought**, which removes it and frees a slot.
+  This is also how unwanted entries are removed.
+- The list stores only the snack names, with no link to who added or removed them.
+  There is no voting on purpose: one vote per person would mean storing who voted.
 
 ### Logs
 

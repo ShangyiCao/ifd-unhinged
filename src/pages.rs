@@ -1,10 +1,14 @@
 use askama::Template;
-use axum::extract::State;
+use axum::extract::{Query, State};
 use axum::response::Html;
+use axum_extra::extract::cookie::CookieJar;
+use serde::Deserialize;
 use sqlx::SqlitePool;
 
 use crate::error::AppError;
 use crate::forum::{self, PostSummary};
+use crate::session;
+use crate::snacks::{self, MAX_SNACKS, Snack};
 
 // Home
 
@@ -14,13 +18,40 @@ struct IndexPage {
     nav: &'static str,
     current: &'static str,
     posts: Vec<PostSummary>,
+    snacks: Vec<Snack>,
+    list_full: bool,
+    logged_in: bool,
+    snack_error: Option<&'static str>,
 }
 
-pub async fn index(State(db): State<SqlitePool>) -> Result<Html<String>, AppError> {
+#[derive(Deserialize)]
+pub struct IndexQuery {
+    snack: Option<String>,
+}
+
+pub async fn index(
+    State(db): State<SqlitePool>,
+    jar: CookieJar,
+    Query(query): Query<IndexQuery>,
+) -> Result<Html<String>, AppError> {
+    let snacks = snacks::all_snacks(&db).await?;
+    let list_full = snacks.len() >= MAX_SNACKS;
+
+    // The snack handlers send back a short code; turn it into a message.
+    let snack_error = match query.snack.as_deref() {
+        Some("invalid") => Some("A snack name must be 1 to 40 characters."),
+        Some("duplicate") => Some("That snack is already on the list."),
+        _ => None,
+    };
+
     let page = IndexPage {
         nav: "home",
         current: "page",
         posts: forum::post_summaries(&db, Some(10)).await?,
+        snacks,
+        list_full,
+        logged_in: session::current_user(&db, &jar).await?.is_some(),
+        snack_error,
     };
     Ok(Html(page.render()?))
 }

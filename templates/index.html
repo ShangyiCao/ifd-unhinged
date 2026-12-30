@@ -32,13 +32,40 @@
         </section>
     </div>
     <aside class="right">
-        <section>
+        <section id="snacks">
             <h2>Snack Wish List</h2>
-            <ul>
-                <li>Dark chocolate</li>
-                <li>Potato chips (Plain)</li>
-                <li>Mate</li>
-            </ul>
+            {% if snacks.is_empty() %}
+                <p class="hint">No wishes yet.</p>
+            {% else %}
+                <ul class="value-list">
+                    {% for snack in snacks %}
+                        <li>
+                            <span>{{ snack.name }}</span>
+                            {% if logged_in %}
+                                <form action="/snacks/{{ snack.id }}/bought" method="post"
+                                      onsubmit="return confirm('Mark this snack as bought?')">
+                                    <button type="submit" class="link-button">Bought</button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if logged_in %}
+                {% if let Some(error) = snack_error %}
+                    <p class="error">{{ error }}</p>
+                {% endif %}
+                {% if list_full %}
+                    <p class="hint">The list is full: buy something first!</p>
+                {% else %}
+                    <form action="/snacks" method="post">
+                        <label for="snack-name">Wish for a snack</label>
+                        <input type="text" id="snack-name" name="name" maxlength="40" required>
+                        <button type="submit">Add</button>
+                    </form>
+                {% endif %}
+            {% endif %}
         </section>
     </aside>
 {% endblock %}
