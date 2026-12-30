@@ -21,7 +21,7 @@ saying what it's for.
   index), and may only have single spaces between words. Both rules stop someone
   from signing up as a lookalike of another member ("anna" next to "Anna", or
   "Anna  Meier" with two spaces, which looks the same on a page).
-- Signing up needs an invite code. In `account.rs` (`signup_submit`), the code is
+- Signing up needs an invite code. In `signup.rs` (`signup_submit`), the code is
   **deleted** in the same transaction that creates the account, so nothing records
   who used which code.
 - Logging in creates a **session**: a random 32-byte token. The browser gets the
@@ -31,6 +31,16 @@ saying what it's for.
 - The cookie, `session`, is the only one the site sets. It lasts 24 hours, is
   `HttpOnly` (scripts on the page can't read it) and `SameSite=Lax` (other websites
   can't use it to post in your name).
+- **Wrong passwords are limited** (`login.rs`, bottom): after 5 wrong passwords
+  for one username within 15 minutes, that username can't log in for the rest of
+  the 15 minutes, and after 50 wrong passwords in total, nobody can. This is
+  counted **only in the server's memory**: a username and the moments of its
+  failed logins, no IP address, nothing written to disk, all forgotten after 15
+  minutes or a restart. The catch: anyone can lock out a member (or everyone) for
+  15 minutes on purpose. And if you type your password into the username field by
+  mistake, it sits in that memory list for up to 15 minutes.
+- The cookie gets the `Secure` flag (sent over HTTPS only) when the server runs
+  with `IFD_SECURE_COOKIE=true`, which the online server must do.
 - Logging out deletes the session row. Expired sessions are deleted the next time
   anyone logs in.
 - **Changing the password** (account page) needs the current password. It also
