@@ -4,8 +4,11 @@ mod error;
 mod forum;
 mod home;
 mod home_office;
+mod login;
+mod password;
 mod rules;
 mod session;
+mod signup;
 mod snacks;
 
 use axum::Router;
@@ -41,11 +44,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
             get(forum::new_post).post(forum::new_post_submit),
         )
         .route("/account", get(account::account))
-        .route("/login", get(account::login).post(account::login_submit))
-        .route("/logout", post(account::logout))
+        .route("/login", get(login::login).post(login::login_submit))
+        .route("/logout", post(login::logout))
         .route("/account/password", post(account::change_password))
         .route("/account/delete", post(account::delete_account))
-        .route("/signup", get(account::signup).post(account::signup_submit))
+        .route("/signup", get(signup::signup).post(signup::signup_submit))
         .route("/rules", get(rules::rules))
         .route("/admin/mode", post(admin::admin_mode))
         .route("/admin/posts/{id}/delete", post(admin::delete_post))

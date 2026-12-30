@@ -98,7 +98,10 @@ Code layout in `src/`:
 - `forum.rs`: post lists (`post_summaries`, shared with the home page), post page,
   new posts, replies
 - `account.rs`: account page (`render_account`, also used after creating an invite
-  code), sign up, log in, log out
+  code), change password, delete account
+- `login.rs`: log in, log out; `signup.rs`: sign up and the username rule
+- `password.rs`: the password rule, Argon2 hashing and checking (`valid`, `hash`,
+  `matches`), shared by the three files above
 - `admin.rs`: admin mode switch, deleting posts and replies, creating and deleting
   invite codes. Every handler checks admin rights itself; hiding buttons is not enough.
 - `session.rs`: sessions and the login cookie (24 h, HttpOnly, SameSite=Lax);
