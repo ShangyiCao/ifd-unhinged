@@ -2,72 +2,103 @@
 
 A private forum for current and former IFD members.
 
-The code is open so that anyone in the group can check how anonymity works.
-This file explains it in plain words. If the code and this file ever disagree,
-the code is what actually runs, so please report the difference.
+The **Rules** page on the site explains the privacy rules in everyday language.
+This file explains **how** the code keeps them, and where to look to check it
+yourself. If the code and this file ever disagree, the code is what actually runs,
+so please report the difference.
 
-## Anonymity and privacy
+## How privacy works, feature by feature
 
-### What the site stores about you
+### Account
 
-| What | Stored | Why |
-|---|---|---|
-| Username | yes | to log in, and to show on posts where you tick "Show my name" |
-| Password | **no**, only an Argon2 hash of it | to check your password without knowing it |
-| Email, real name | **no** | not needed |
-| Which invite code you used | **no**, the code is deleted when used | so nobody can tell who invited whom |
-| Admin flag | yes | so admins can delete posts |
-| Login sessions | a hash of the session token, your user ID, the **date** it expires, whether admin mode is on | to keep you logged in |
-| Who added or bought a snack | **no**, the list stores only snack names | not needed |
-| IP address, browser, "last active" time | **no** | they could link you to anonymous posts |
+- The `users` table stores the username, an **Argon2 hash** of the password
+  (never the password itself) and an admin flag. No email, real name or sign-up
+  date. See `migrations/0001_create_tables.sql`.
+- Signing up needs an invite code. In `account.rs` (`signup_submit`), the code is
+  **deleted** in the same transaction that creates the account, so nothing records
+  who used which code.
+- Logging in creates a **session**: a random 32-byte token. The browser gets the
+  token in a cookie; the `sessions` table stores only its **SHA-256 hash**, the user
+  ID, the **date** it expires and whether admin mode is on. No IP address, browser
+  or "last active" time. See `session.rs` and `migrations/0002_create_sessions.sql`.
+- The cookie, `session`, is the only one the site sets. It lasts 24 hours, is
+  `HttpOnly` (scripts on the page can't read it) and `SameSite=Lax` (other websites
+  can't use it to post in your name).
+- Logging out deletes the session row. Expired sessions are deleted the next time
+  anyone logs in.
+- Accounts can't be deleted on the site yet. An admin can do it with `sqlite3`;
+  posts where the person showed their name then become anonymous
+  (`ON DELETE SET NULL`), and their sessions are deleted (`ON DELETE CASCADE`).
 
-### Anonymous posts
+### Forum
 
-- Posts and replies are **anonymous by default**. Your name is shown only if you
-  tick "Show my name".
-- An anonymous post is stored with **no link to your account**: its `author_id`
-  is empty (NULL). There is no hidden column, so admins can't look it up either.
-  Admins can delete posts, but they can't see who wrote an anonymous one.
-- When you post, the server checks your login cookie to make sure you're a member.
-  It uses this only for the check and doesn't write down who you are.
-- The times of all posts and replies are stored **rounded down to the full hour**
-  (a post written at 21:06 shows 21:00), so they can't be matched exactly with
-  when someone was online.
-- Post lists are sorted by **newest post**, not by newest reply. Times only have
-  hour precision, so sorting by reply time would often be ambiguous.
+- Posts and replies are **anonymous by default**. In `forum.rs`, `author_id` is set
+  only when "Show my name" is ticked; otherwise it is `NULL`. There is no hidden
+  column, so not even admins can look up who wrote an anonymous post.
+- Posting checks the login cookie to make sure you're a member. That check is only
+  used to allow the post and is not written anywhere.
+- All post and reply times are stored **rounded down to the full hour**
+  (`strftime('%Y-%m-%d %H:00', 'now', 'localtime')`), so they can't be matched
+  exactly with when someone was online.
+- Post lists are sorted by **newest post**, not by newest reply. With hour
+  precision, sorting by reply time would often be ambiguous.
 - Post numbers count up (1, 2, 3…), so the **order** of posts and replies is
   visible. This narrows down *when* something was posted, but not *who* posted it.
-- When an admin deletes a post or reply, its text is **overwritten** in the
-  database file (SQLite's `secure_delete`), so it can't be recovered from the file.
-  Backups made before the deletion still contain it.
+- Deleting a post also deletes its replies (`ON DELETE CASCADE`). The database runs
+  with `secure_delete` ON (set in `main.rs`), so deleted text is **overwritten** in
+  the file and can't be recovered from it. Backups made before a deletion still
+  contain it.
 
-### Snack wish list
+### Snack Wish List
 
-- Any member can add a snack, up to **10** on the list. "Mate" and "mate" count
-  as the same snack.
-- Any member can mark a snack as **bought**, which removes it and frees a slot.
-  This is also how unwanted entries are removed.
-- The list stores only the snack names, with no link to who added or removed them.
-  There is no voting on purpose: one vote per person would mean storing who voted.
+- The `snacks` table has only an ID and a name: **no author column**, so nothing
+  records who added a snack or marked it as bought. See
+  `migrations/0004_create_snacks.sql` and `snacks.rs`.
+- At most **10** snacks. The limit is checked and the snack added in **one** SQL
+  statement (`INSERT … SELECT … WHERE count < 10`), so two people can't both add
+  the 10th snack at the same time.
+- Names are unique, ignoring upper and lower case (`COLLATE NOCASE`).
+- "Bought" deletes the snack. This is also how unwanted entries are removed.
+- There is no voting on purpose: allowing one vote per person would mean storing
+  who voted for what.
 
-### Logs
+### Home Office leaderboard
 
-- The server doesn't keep request logs: no record of who opened which page or
-  who sent which post.
-- When something breaks, the server prints the technical error message in its own
-  terminal. These messages never contain what you typed.
+- The `home_office` table stores a name, a number of days and the month, like
+  `2026-12`. Names are typed in by hand and **not linked to accounts**, and there is
+  no author column. See `migrations/0005_create_home_office.sql` and
+  `home_office.rs`.
+- Monthly reset: when the home page loads, entries from earlier months are
+  **deleted**, not archived (`leaderboard` in `home_office.rs`).
+- Any member can add a name and use +1 and -1 on any entry. At zero days the entry
+  is deleted. The count is capped at 31.
+- Unlike the rest of the site, this list **is about named people** and their work
+  habits. The site can't check whether someone agreed to be on it; the Rules page
+  asks members to only add people who are happy to be there.
 
-### Cookies and browser storage
+### Admin tools
 
-- **One cookie**, `session`, set only when you log in. It holds a long random
-  token that proves you're logged in. It lasts 24 hours or until you log out.
-  It's `HttpOnly` (scripts on the page can't read it) and `SameSite=Lax`
-  (other websites can't use it to post in your name). No tracking or analytics
-  cookies.
-- Your **theme choice** (dark or peach) is stored in your browser's localStorage.
-  It never leaves your browser.
-- **Fonts** are served from this site, not from Google Fonts, so loading a page
-  doesn't contact any other server.
+- Admins have to switch on **admin mode** first. It's stored in their session, so
+  it's off again after logging out.
+- Every admin handler in `admin.rs` checks `session::current_admin` itself. Hiding
+  the buttons isn't the protection; the check on the server is.
+- Admins can delete posts and replies, but they see exactly what everyone else
+  sees: anonymous posts have no author to show.
+- Invite codes are shown **once**, right after they're created, and never put in a
+  URL (so they don't end up in the browser history). After that the page only shows
+  how many are unused. Nothing records who created a code.
+
+### Across the whole site
+
+- **No request logs**: no record of who opened which page or who sent which post.
+  When something breaks, `error.rs` prints the technical error in the server's
+  terminal. Those messages never contain what someone typed.
+- **No third-party requests**: the fonts are served from this site (`static/fonts/`),
+  and there are no analytics or trackers.
+- The **theme** choice (dark or peach) is stored in the browser's localStorage by
+  `static/theme.js` and never sent to the server.
+- Everything people type is **escaped** before it's shown (Askama does this), so
+  nobody can put their own HTML or scripts on a page.
 
 ### What this can't protect against
 
@@ -76,16 +107,15 @@ the code is what actually runs, so please report the difference.
   admins, and on this code being open so you can check it.
 - **Systems in between**, like the hosting company or your workplace network, can
   see that you visit the site (but not what you post, thanks to HTTPS).
-- **Your writing style.** In a group this small, people may recognize you by what
-  you write or how you write it.
+- **Writing style.** In a group this small, people may recognize you by what you
+  write or how you write it.
 
 ## For admins
 
 ### Admin mode
 
-Admins see the admin tools only after clicking **Enter admin mode** on the
-account page (and **Leave admin mode** to switch back). Admin mode belongs to one
-login and is off again after logging out. In admin mode you can delete posts and
+Click **Enter admin mode** on the account page to see the admin tools, and
+**Leave admin mode** to switch back. In admin mode you can delete posts and
 replies, and manage invite codes.
 
 To make someone an admin (on purpose, there is no button for this):
@@ -96,12 +126,11 @@ sqlite3 ifd.db "UPDATE users SET is_admin = 1 WHERE username = 'their-name';"
 
 ### Invite codes
 
-- Create codes on the account page, in admin mode. A new code is shown **once**:
-  copy it right away. After that, the page only shows how many codes are unused.
+- Create codes on the account page, in admin mode. Copy a new code right away: it
+  won't be shown again.
 - Send each code to **one** person you know is a current or former IFD member,
   privately (in person or a direct message, never in a group chat).
-- Each code works once. It is deleted when someone signs up with it, and nothing
-  records who used which code, or who created it.
+- Each code works once.
 - **Delete all unused codes** if one may have reached the wrong person, then
   create new ones for whoever still needs them.
 
@@ -114,8 +143,8 @@ cargo run
 ```
 
 Then open http://localhost:3000. The database `ifd.db` is created on the first run.
-For the very first account, create an invite code by hand, then make that
-account an admin (see above):
+For the very first account, create an invite code by hand, sign up with it, then
+make that account an admin (see above):
 
 ```bash
 sqlite3 ifd.db "INSERT INTO invite_codes VALUES ('some-code');"

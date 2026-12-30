@@ -30,7 +30,10 @@ and retro games.
 - Invite codes: shown once when created, then only counted. Nothing records who
   created or used a code. Membership is checked by the admins handing out codes
   personally, not by the website.
-- `README.md` explains the privacy design to the group. Keep it in sync with the code.
+- Privacy is explained in two places, one section per feature (Account, Forum,
+  Snack Wish List, Home Office, ...): the Rules page (`rules.html`) in everyday
+  language for members, and `README.md` with how the code does it and where to
+  check. Keep **both** in sync with the code.
 - Point out every place where identifying information could leak.
 - Be honest in the wording shown to users: no promises that no website can keep.
   The plan is to open-source the code so the group can check it.
@@ -80,7 +83,8 @@ the running server is older than the code.
 
 Code layout in `src/`:
 - `main.rs`: database setup, migrations, router
-- `pages.rs`: home, rules
+- `home.rs`: home page (posts, snack list, leaderboard); `rules.rs`: Rules page
+- `snacks.rs`: snack wish list; `home_office.rs`: home office leaderboard
 - `forum.rs`: post lists (`post_summaries`, shared with the home page), post page,
   new posts, replies
 - `account.rs`: account page (`render_account`, also used after creating an invite
