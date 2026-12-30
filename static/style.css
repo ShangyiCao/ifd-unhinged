@@ -130,6 +130,14 @@ h3 {
     white-space: pre-wrap;
 }
 
+/* Pixel-art drawings: scaled up with sharp, square pixels instead of blur */
+.pixel-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
 
 /* ==========================================================
    4. Layout: header, main grid, panels, footer

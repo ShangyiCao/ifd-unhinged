@@ -67,9 +67,19 @@ and retro games.
   `reading`, `keep-lines` (user-written text with line breaks), `plain-link`,
   `meta`, `columns`. Form messages share one rule: `hint`, `error`, `notice`.
 - Use semantic HTML, and pick heading levels by structure, not by size.
-- The `section.fancy` block on the home page is on hold. The plan is an RPG-style
-  top-down tile scene of the group's two offices (different floors of the same
-  building, joined by stairs). It waits for a photo of the second office.
+- The middle of the home page shows the **liquid cat** ("Is a cat a liquid?",
+  after the 2017 Ig Nobel Prize): `static/liquid-cat.js` draws on a 96 × 16
+  `<canvas class="pixel-art">`, scaled up with `image-rendering: pixelated`. The
+  cat sits, melts into a puddle, flows somewhere else and reforms. The head stays
+  whole and sinks in up to just below the nose (`n`), so the puddle still shows
+  ears, eyes and nose; only the body is squashed, drawn screen-to-sprite so there
+  are no holes. Colors come from the role variables (fur `--text`, face
+  `--panel-background`), so it follows the theme. No server code, no data.
+  "Reduce motion" shows a sitting cat. The owner tunes the sprite and numbers
+  themselves; keep their formatting (single quotes, 2-space indent).
+- Ideas dropped for that spot, so they aren't suggested again: a tile scene of
+  the two offices (former members never worked there), a shared pixel canvas,
+  and "Did you know?" facts.
 
 ## Backend (Rust)
 
