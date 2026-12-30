@@ -37,16 +37,14 @@
     </section>
 
     {% if user.is_some() %}
-        <section id="settings" class="account">
-            <h2>Settings</h2>
+        <section id="change-password" class="account">
+            <h2>Change Password</h2>
             {% if let Some(notice) = settings_notice %}
                 <p class="notice">{{ notice }}</p>
             {% endif %}
             {% if let Some(error) = settings_error %}
                 <p class="error">{{ error }}</p>
             {% endif %}
-
-            <h3>Change password</h3>
             <form action="/account/password" method="post">
                 <label for="current-password">Current password</label>
                 <input type="password" id="current-password" name="current_password"
@@ -59,8 +57,15 @@
                        autocomplete="new-password" minlength="8" maxlength="200" required>
                 <button type="submit">Change password</button>
             </form>
-
-            <h3>Delete account</h3>
+        </section>
+        <section id="delete-account" class="account">
+            <h2>Delete account</h2>
+            {% if let Some(notice) = settings_notice %}
+                <p class="notice">{{ notice }}</p>
+            {% endif %}
+            {% if let Some(error) = settings_error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
             <p class="hint">Your posts and replies stay, but no longer show your name.</p>
             <form action="/account/delete" method="post"
                   onsubmit="return confirm('Delete your account? This cannot be undone.')">
