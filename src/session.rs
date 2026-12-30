@@ -46,6 +46,7 @@ pub async fn start(db: &SqlitePool, user_id: i64) -> Result<Cookie<'static>, App
         .http_only(true)
         .same_site(SameSite::Lax)
         .max_age(time::Duration::hours(24))
+        .secure(secure_cookie())
         .build();
     Ok(cookie)
 }
@@ -84,6 +85,13 @@ pub async fn set_admin_mode(db: &SqlitePool, jar: &CookieJar, on: bool) -> Resul
             .await?;
     }
     Ok(())
+}
+
+/// Online, the cookie may only travel over HTTPS (`Secure`), so nobody on the
+/// network can copy it. Your laptop has no HTTPS, so this is off by default and
+/// switched on on the server with IFD_SECURE_COOKIE=true.
+fn secure_cookie() -> bool {
+    std::env::var("IFD_SECURE_COOKIE").is_ok_and(|value| value == "true")
 }
 
 /// Stores only a hash of the token, so the database alone can't be used to log in.

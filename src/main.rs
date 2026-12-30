@@ -11,13 +11,20 @@ mod snacks;
 use axum::Router;
 use axum::routing::{get, post};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePool};
+use std::env;
 use std::error::Error;
 use tower_http::services::ServeDir;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
+    // Settings come from environment variables, so the server can use different
+    // values than your laptop without changing the code. Without them, the
+    // defaults for your laptop are used. See README.md, "Going online".
+    let address = env::var("IFD_ADDRESS").unwrap_or_else(|_| "127.0.0.1:3000".to_string());
+    let database = env::var("IFD_DATABASE").unwrap_or_else(|_| "ifd.db".to_string());
+
     let options = SqliteConnectOptions::new()
-        .filename("ifd.db")
+        .filename(&database)
         .create_if_missing(true)
         // Overwrite deleted posts in the file, so they can't be recovered from it.
         .pragma("secure_delete", "ON");
@@ -53,8 +60,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .nest_service("/static", ServeDir::new("static"))
         .with_state(db);
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
-    println!("Listening on http://localhost:3000");
+    let listener = tokio::net::TcpListener::bind(&address).await?;
+    println!("Listening on http://{address}");
     axum::serve(listener, app).await?;
     Ok(())
 }
