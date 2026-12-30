@@ -156,18 +156,63 @@ sqlite3 ifd.db "UPDATE users SET is_admin = 1 WHERE username = 'their-name';"
 - **Delete all unused codes** if one may have reached the wrong person, then
   create new ones for whoever still needs them.
 
-## Running it locally
+## Trying it on your own computer
 
-Needs Rust and the `sqlite3` command-line tool.
+You can run the whole site on your own computer to try it out. It's only
+reachable from that computer (`127.0.0.1`), so nobody else can see it, and your
+test accounts and posts stay in a file on your disk.
+
+### 1. Install the tools
+
+- **Rust**: follow <https://rustup.rs>. On Windows, the installer also offers the
+  Visual Studio build tools: say yes, they're needed.
+- **A C compiler** (the database library is compiled along with the site):
+  - Debian/Ubuntu: `sudo apt install build-essential`
+  - macOS: `xcode-select --install`
+  - Windows: comes with the build tools above
+- **The `sqlite3` command-line tool**, to create the first invite code:
+  - Debian/Ubuntu: `sudo apt install sqlite3`
+  - macOS: already installed
+  - Windows: `winget install SQLite.SQLite`, then open a new terminal
+- **Git**, to download the code: <https://git-scm.com>
+
+### 2. Download and start it
 
 ```bash
+git clone https://github.com/ShangyiCao/ifd-unhinged.git
+cd ifd-unhinged
 cargo run
 ```
 
-Then open http://localhost:3000. The database `ifd.db` is created on the first run.
-For the very first account, create an invite code by hand, sign up with it, then
-make that account an admin (see above):
+The first start builds everything, which takes a few minutes. When it says
+`Listening on http://127.0.0.1:3000`, open http://localhost:3000 in your browser.
+The database `ifd.db` is created in the folder on the first run. Leave the
+terminal open; **Ctrl+C** stops the site.
+
+### 3. Make yourself the first account
+
+Nobody can sign up without an invite code, so make the first one by hand. In a
+**second** terminal, in the same folder:
 
 ```bash
-sqlite3 ifd.db "INSERT INTO invite_codes VALUES ('some-code');"
+sqlite3 ifd.db "INSERT INTO invite_codes (code) VALUES ('my-first-code');"
 ```
+
+Sign up on the site with `my-first-code`. To try the admin tools too, make your
+account an admin (the name exactly as you typed it at sign-up):
+
+```bash
+sqlite3 ifd.db "UPDATE users SET is_admin = 1 WHERE username = 'your-name';"
+```
+
+Then click **Enter admin mode** on the account page. From there you can create
+more invite codes, to try sign-up again or to make a second account.
+
+### Good to know
+
+- **Starting over**: stop the site, delete `ifd.db`, start it again.
+- **Getting a new version**: stop the site, run `git pull`, then `cargo run`.
+- **Another port or database file**, if port 3000 is taken:
+  `IFD_ADDRESS=127.0.0.1:3001 IFD_DATABASE=test.db cargo run`
+  (on Windows PowerShell, set them first with `$env:IFD_ADDRESS="127.0.0.1:3001"`).
+- **Feedback**: open an issue on GitHub, or tell Shangyi directly.
