@@ -4,12 +4,44 @@
 
 {% block content %}
     <aside class="left">
-        <section>
+        <section id="home-office">
             <h2>Home Office</h2>
-            <ol class="value-list">
-                <li><span>1. Kira</span> <span class="value">X days</span></li>
-                <li><span>2. Shangyi</span> <span class="value">Y days</span></li>
-            </ol>
+            <p class="meta">Days this month. Starts over on the 1st.</p>
+            {% if home_office.is_empty() %}
+                <p class="hint">Nobody yet.</p>
+            {% else %}
+                <ol class="value-list">
+                    {% for entry in home_office %}
+                        <li>
+                            <span>{{ loop.index }}.&nbsp;{{ entry.name }}</span>
+                            <span class="value">{{ entry.days }}</span>
+                            {% if logged_in %}
+                                <div class="counter">
+                                    <form action="/home_office/{{ entry.id }}/minus" method="post">
+                                        <button type="submit" class="link-button"
+                                                aria-label="One day less for {{ entry.name }}">-1</button>
+                                    </form>
+                                    <form action="/home_office/{{ entry.id }}/plus" method="post">
+                                        <button type="submit" class="link-button"
+                                                aria-label="One more day for {{ entry.name }}">+1</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+
+            {% if logged_in %}
+                {% if let Some(error) = home_office_error %}
+                    <p class="error">{{ error }}</p>
+                {% endif %}
+                <form action="/home_office" method="post">
+                    <label for="home-office-name">Add a name</label>
+                    <input type="text" id="home-office-name" name="name" maxlength="20" required>
+                    <button type="submit">Add</button>
+                </form>
+            {% endif %}
         </section>
     </aside>
 

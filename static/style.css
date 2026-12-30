@@ -149,7 +149,8 @@ main {
 /* Three columns on wide screens (home page) */
 main.columns {
     max-width: 1500px;
-    grid-template-columns: 1fr 2fr 1fr;
+    /* minmax(0, ...) keeps the widths fixed, whatever the content */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     grid-template-areas: "left center right";
 }
 
@@ -382,12 +383,30 @@ textarea:focus {
 
 .value-list li {
     display: flex;
-    justify-content: space-between;
+    align-items: baseline;
     gap: 12px;
+}
+
+/* The label takes the free space, so values line up on the right */
+.value-list li > :first-child {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
 }
 
 .value-list .value {
     white-space: nowrap;
+}
+
+/* Small link buttons in a value list, e.g. "Bought" or "-1 +1" */
+.value-list .link-button {
+    margin-top: 0;
+}
+
+/* Buttons that change a number, e.g. "-1 +1" on the leaderboard */
+.counter {
+    display: flex;
+    gap: 12px;
 }
 
 /* Entry list: a title link with a meta line below,

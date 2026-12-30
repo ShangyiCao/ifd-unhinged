@@ -2,6 +2,7 @@ mod account;
 mod admin;
 mod error;
 mod forum;
+mod home_office;
 mod pages;
 mod session;
 mod snacks;
@@ -43,6 +44,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/admin/invites/delete", post(admin::delete_all_invites))
         .route("/snacks", post(snacks::add_snack))
         .route("/snacks/{id}/bought", post(snacks::snack_bought))
+        .route("/home_office", post(home_office::add_name))
+        .route("/home_office/{id}/plus", post(home_office::plus_day))
+        .route("/home_office/{id}/minus", post(home_office::minus_day))
         .nest_service("/static", ServeDir::new("static"))
         .with_state(db);
 

@@ -7,6 +7,7 @@ use sqlx::SqlitePool;
 
 use crate::error::AppError;
 use crate::forum::{self, PostSummary};
+use crate::home_office::{self, Entry};
 use crate::session;
 use crate::snacks::{self, MAX_SNACKS, Snack};
 
@@ -19,14 +20,17 @@ struct IndexPage {
     current: &'static str,
     posts: Vec<PostSummary>,
     snacks: Vec<Snack>,
+    home_office: Vec<Entry>,
     list_full: bool,
     logged_in: bool,
     snack_error: Option<&'static str>,
+    home_office_error: Option<&'static str>,
 }
 
 #[derive(Deserialize)]
 pub struct IndexQuery {
     snack: Option<String>,
+    home_office: Option<String>,
 }
 
 pub async fn index(
@@ -44,6 +48,12 @@ pub async fn index(
         _ => None,
     };
 
+    let home_office_error = match query.home_office.as_deref() {
+        Some("invalid") => Some("A name must be 1 to 20 characters."),
+        Some("duplicate") => Some("That name is already on the board."),
+        _ => None,
+    };
+
     let page = IndexPage {
         nav: "home",
         current: "page",
@@ -52,6 +62,8 @@ pub async fn index(
         list_full,
         logged_in: session::current_user(&db, &jar).await?.is_some(),
         snack_error,
+        home_office: home_office::leaderboard(&db).await?,
+        home_office_error,
     };
     Ok(Html(page.render()?))
 }
