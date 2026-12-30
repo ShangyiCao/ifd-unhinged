@@ -125,6 +125,11 @@ h3 {
     line-height: 1.6;
 }
 
+/* Links in reading text, e.g. on the Rules page */
+.reading a {
+    color: var(--highlight);
+}
+
 /* Text people wrote: show their line breaks */
 .keep-lines {
     white-space: pre-wrap;
