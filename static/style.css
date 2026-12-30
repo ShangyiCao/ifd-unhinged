@@ -205,11 +205,14 @@ footer button {
     background-color: transparent;
     color: var(--secondary);
     clip-path: none;
+    box-shadow: none;
     text-decoration: underline;
 }
 
 footer button:hover,
-footer button:focus-visible {
+footer button:focus-visible,
+footer button:active {
+    box-shadow: none;
     background-color: transparent;
     color: var(--highlight);
 }
@@ -262,11 +265,14 @@ button,
     font: inherit;
     align-self: flex-start;
     margin-top: 16px;
-    padding: 12px 24px;
+    padding: 12px 24px 16px;  /* 4px more at the bottom, for the edge */
     background-color: var(--highlight);
     color: var(--background);
     border: none;
     clip-path: var(--pixel-corners);
+    /* A darker bottom edge, like a key: it makes the button look pressable.
+       Inset, because the pixel corners (clip-path) cut off outside shadows. */
+    box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.3);
     cursor: pointer;
 }
 
@@ -278,9 +284,11 @@ button:focus-visible,
     color: var(--text);
 }
 
+/* Pressed: the button moves down and its edge gets thinner */
 button:active,
 .button:active {
     transform: translateY(2px);
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.3);
 }
 
 .button {
@@ -297,11 +305,14 @@ button:active,
     background-color: transparent;
     color: var(--secondary);
     clip-path: none;
+    box-shadow: none;
     text-decoration: underline;
 }
 
 .link-button:hover,
-.link-button:focus-visible {
+.link-button:focus-visible,
+.link-button:active {
+    box-shadow: none;
     background-color: transparent;
     color: var(--highlight);
 }
