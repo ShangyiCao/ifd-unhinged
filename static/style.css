@@ -72,17 +72,18 @@
     --reading-size: 24px;
 }
 
-/* Alternative palette: peach and cream (light theme)
-   Pinks from Resurrect 64, https://lospec.com/palette-list/resurrect-64
-   plus an extra peach and cream. To try it, add data-theme="peach" to <html>,
-   or use the Switch theme button in the footer. */
-:root[data-theme="peach"] {
-    --background: #f9b4a0;          /* warm peachy pink (extra) */
-    --panel-background: #fbe6cc;    /* warm cream (extra) */
-    --border: #cf657f;              /* rose */
+/* Alternative palette: warm pink (light theme)
+   Text and link colors from Resurrect 64,
+   https://lospec.com/palette-list/resurrect-64, the rest picked by hand.
+   To try it, add data-theme="pink" to <html>, or use the Switch theme
+   button in the footer. */
+:root[data-theme="pink"] {
+    --background: #fac4c2;          /* warm sakura pink (extra) */
+    --panel-background: #feefec;    /* blossom white (extra) */
+    --border: #e08a78;              /* coral */
     --text: #2e222f;                /* deep plum, almost black */
-    --secondary: #753c54;           /* dusky wine */
-    --title: #c32454;               /* raspberry */
+    --secondary: #604840;           /* warm grey-brown */
+    --title: #a62a2f;               /* brick red */
     --highlight: #831c5d;           /* deep magenta */
 }
 

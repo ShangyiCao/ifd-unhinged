@@ -11,12 +11,12 @@ document.addEventListener('DOMContentLoaded', () => {
   button.addEventListener('click', () => {
     const html = document.documentElement;
 
-    if (html.dataset.theme === 'peach') {
+    if (html.dataset.theme === 'pink') {
       delete html.dataset.theme;
       localStorage.removeItem('theme');
     } else {
-      html.dataset.theme = 'peach';
-      localStorage.setItem('theme', 'peach');
+      html.dataset.theme = 'pink';
+      localStorage.setItem('theme', 'pink');
     }
   });
 });
