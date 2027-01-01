@@ -77,7 +77,7 @@
                             <span>{{ snack.name }}</span>
                             {% if logged_in %}
                                 <form action="/snacks/{{ snack.id }}/bought" method="post"
-                                      onsubmit="return confirm('Mark this snack as bought?')">
+                                      data-confirm="Mark this snack as bought?">
                                     <button type="submit" class="link-button">Bought</button>
                                 </form>
                             {% endif %}

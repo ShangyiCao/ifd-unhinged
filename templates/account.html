@@ -68,7 +68,7 @@
             {% endif %}
             <p class="hint">Your posts and replies stay, but no longer show your name.</p>
             <form action="/account/delete" method="post"
-                  onsubmit="return confirm('Delete your account? This cannot be undone.')">
+                  data-confirm="Delete your account? This cannot be undone.">
                 <label for="delete-password">Password</label>
                 <input type="password" id="delete-password" name="password"
                        autocomplete="current-password" required>
@@ -92,7 +92,7 @@
                     </form>
                     {% if invite_count > 0 %}
                         <form action="/admin/invites/delete" method="post"
-                              onsubmit="return confirm('Delete all unused invite codes?')">
+                              data-confirm="Delete all unused invite codes?">
                             <button type="submit">Delete all unused codes</button>
                         </form>
                     {% endif %}

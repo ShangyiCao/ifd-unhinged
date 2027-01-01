@@ -7,6 +7,7 @@
 
         <link rel="stylesheet" href="/static/style.css">
         <script src="/static/theme.js"></script>
+        <script src="/static/confirm.js"></script>
     </head>
 
     <body>
@@ -23,6 +24,17 @@
         <main{% block main_class %}{% endblock %}>
             {% block content %}{% endblock %}
         </main>
+
+        <!-- Filled and opened by confirm.js -->
+        <dialog id="confirm-dialog">
+            <form method="dialog">
+                <p id="confirm-message"></p>
+                <div class="button-row">
+                    <button value="cancel" autofocus>Cancel</button>
+                    <button value="yes">Yes</button>
+                </div>
+            </form>
+        </dialog>
 
         <footer>
             <button type="button" id="theme-toggle">Switch theme</button>

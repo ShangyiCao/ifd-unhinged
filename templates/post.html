@@ -9,7 +9,7 @@
         <div class="reading keep-lines">{{ post.body }}</div>
         {% if is_admin %}
             <form action="/admin/posts/{{ id }}/delete" method="post"
-                onsubmit="return confirm('Delete this post and all its replies?')">
+                data-confirm="Delete this post and all its replies?">
                 <button type="submit" class="link-button">Delete post</button>
             </form>
         {% endif %}
@@ -24,7 +24,7 @@
                 <div class="reading keep-lines">{{ reply.body }}</div>
                 {% if is_admin %}
                     <form action="/admin/replies/{{ reply.id }}/delete" method="post"
-                        onsubmit="return confirm('Delete this reply?')">
+                        data-confirm="Delete this reply?">
                         <button type="submit" class="link-button">Delete reply</button>
                     </form>
                 {% endif %}
